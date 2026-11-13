@@ -57,18 +57,18 @@ function hapus_saldo_tertua_otomatis($koneksi) {
         $nilai_saldo = floatval($saldo_tertua['saldo']);
         $tgl_saldo = $saldo_tertua['tgl'];
 
-        // Hapus saldo tertua
-        $query = "DELETE FROM tb_saldo WHERE id_saldo = ?";
+        // Nolkan saldo tertua (tidak dihapus)
+        $query = "UPDATE tb_saldo SET saldo = 0 WHERE id_saldo = ?";
         $stmt = $koneksi->prepare($query);
         $stmt->bind_param("i", $id_saldo);
 
         if ($stmt->execute()) {
             $deleted_count++;
-            $messages[] = "Saldo tertua (ID: $id_saldo, Tgl: $tgl_saldo, Nilai: Rp " . number_format($nilai_saldo, 0, ',', '.') . ") dihapus otomatis";
+            $messages[] = "Saldo tertua (ID: $id_saldo, Tgl: $tgl_saldo, Nilai: Rp " . number_format($nilai_saldo, 0, ',', '.') . ") dinolkan otomatis";
 
             // Log aktivitas
             require_once __DIR__ . '/log_activity.php';
-            @log_activity('delete', 'saldo', "Saldo tertua otomatis dihapus: ID $id_saldo, Tgl $tgl_saldo, Nilai Rp " . number_format($nilai_saldo, 0, ',', '.'));
+            @log_activity('update', 'saldo', "Saldo tertua otomatis dinolkan: ID $id_saldo, Tgl $tgl_saldo, Nilai Rp " . number_format($nilai_saldo, 0, ',', '.'));
 
             // Hitung ulang total saldo setelah penghapusan
             $total_saldo = get_total_saldo($koneksi);
@@ -82,8 +82,8 @@ function hapus_saldo_tertua_otomatis($koneksi) {
     }
 
     $message = $deleted_count > 0
-        ? "Berhasil menghapus $deleted_count saldo tertua secara otomatis. " . implode('; ', $messages)
-        : "Tidak ada saldo yang perlu dihapus";
+        ? "Berhasil menolkan $deleted_count saldo tertua secara otomatis. " . implode('; ', $messages)
+        : "Tidak ada saldo yang perlu dinolkan";
 
     return [
         'success' => true,
@@ -156,19 +156,19 @@ function kurangi_saldo($koneksi, $jumlah, $keterangan = '', $id_transaksi = null
         $tgl_saldo = $saldo_tertua['tgl'];
 
         if ($sisa_kurang >= $nilai_saldo) {
-            // Jika sisa yang dikurangi >= nilai saldo tertua, hapus record saldo tersebut
+            // Jika sisa yang dikurangi >= nilai saldo tertua, nolkan record saldo tersebut (tidak dihapus)
             $sisa_kurang -= $nilai_saldo;
 
-            $query_delete = "DELETE FROM tb_saldo WHERE id_saldo = ?";
-            $stmt_delete = $koneksi->prepare($query_delete);
+            $query_nol = "UPDATE tb_saldo SET saldo = 0 WHERE id_saldo = ?";
+            $stmt_delete = $koneksi->prepare($query_nol);
             $stmt_delete->bind_param("i", $id_saldo);
 
             if ($stmt_delete->execute()) {
                 $deleted_count++;
-                $messages[] = "Saldo tertua (ID: $id_saldo, Tgl: $tgl_saldo, Nilai: Rp " . number_format($nilai_saldo, 0, ',', '.') . ") dihapus";
-                @log_activity('delete', 'saldo', "Saldo tertua otomatis dihapus: ID $id_saldo, Tgl $tgl_saldo, Nilai Rp " . number_format($nilai_saldo, 0, ',', '.'));
+                $messages[] = "Saldo tertua (ID: $id_saldo, Tgl: $tgl_saldo, Nilai: Rp " . number_format($nilai_saldo, 0, ',', '.') . ") habis digunakan (dinolkan)";
+                @log_activity('update', 'saldo', "Saldo tertua habis digunakan: ID $id_saldo, Tgl $tgl_saldo, Nilai Rp " . number_format($nilai_saldo, 0, ',', '.') . " -> 0");
             } else {
-                return ['success' => false, 'message' => 'Gagal menghapus saldo ID: ' . $id_saldo . ' - ' . $stmt_delete->error];
+                return ['success' => false, 'message' => 'Gagal mengupdate saldo ID: ' . $id_saldo . ' - ' . $stmt_delete->error];
             }
 
             $stmt_delete->close();

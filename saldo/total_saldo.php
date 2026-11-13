@@ -65,9 +65,6 @@ include_once('../header.php');
                                             <a data-toggle="modal"
                                                 data-target="#modaledit<?=$data['id_saldo']; ?>"><button
                                                     class="btn btn-warning btn-sm text-white" title="Edit"><i class="fa fa-edit"></i></button></a>
-                                            <a href="hapus_saldo.php?id=<?=$data['id_saldo']; ?>"
-                                                onclick="return swalConfirmDelete(this.href, 'Yakin Hapus Saldo?', 'Data saldo ini akan dihapus secara permanen!')"
-                                                class="btn btn-danger btn-sm" title="Hapus"><i class="fa fa-trash"></i></a>
                                         </td>
                                     </tr>
                                     <?php

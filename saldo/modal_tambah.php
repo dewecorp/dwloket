@@ -7,7 +7,7 @@
                 </h4>
                 <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
             </div>
-            <form action="" method="POST">
+            <form action="" method="POST" id="formTambahSaldo">
                 <div class="modal-body">
                     <div class="row">
                         <div class="col-lg-12">
@@ -19,8 +19,8 @@
                             </div>
                             <div class="form-group">
                                 <label for="saldo">Jumlah Saldo</label>
-                                <input type="number" name="saldo" class="form-control" placeholder="Jumlah Saldo"
-                                required>
+                                <input type="text" id="saldo_display" class="form-control" placeholder="0" autocomplete="off" required>
+                                <input type="hidden" name="saldo" id="saldo_raw">
                             </div>
                         </div>
                     </div>
@@ -33,6 +33,34 @@
         </div>
     </div>
 </div>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var display = document.getElementById('saldo_display');
+    var raw     = document.getElementById('saldo_raw');
+    var form    = document.getElementById('formTambahSaldo');
+
+    if (!display || !raw || !form) return;
+
+    display.addEventListener('input', function() {
+        var digits = this.value.replace(/\D/g, '');
+        raw.value  = digits;
+        this.value = digits ? parseInt(digits, 10).toLocaleString('id-ID') : '';
+    });
+
+    form.addEventListener('submit', function(e) {
+        if (!raw.value || parseInt(raw.value, 10) <= 0) {
+            e.preventDefault();
+            display.focus();
+        }
+    });
+
+    // Reset saat modal ditutup (Bootstrap 4 jQuery event)
+    $('#modaltambah').on('hidden.bs.modal', function() {
+        display.value = '';
+        raw.value     = '';
+    });
+});
+</script>
 <?php
 if (@$_POST['tambah']) {
     $tgl   = $_POST['tgl'];

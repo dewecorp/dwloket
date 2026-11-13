@@ -24,7 +24,9 @@ $tgl = $data['tgl'];
                             </div>
                             <div class="form-group">
                                 <label for="saldo">Jumlah Saldo</label>
-                                <input type="number" name="saldo" class="form-control" value="<?=$data['saldo'];?>">
+                                <input type="text" id="saldo_edit_display_<?=$data['id_saldo'];?>" class="form-control saldo-edit-display" placeholder="0" autocomplete="off"
+                                    value="<?=number_format((float)$data['saldo'], 0, ',', '.');?>">
+                                <input type="hidden" name="saldo" id="saldo_edit_raw_<?=$data['id_saldo'];?>" value="<?=(int)$data['saldo'];?>">
                             </div>
                         </div>
                     </div>
@@ -68,3 +70,14 @@ document.location.href='<?=base_url('saldo')?>';
 }
 }
 ?>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Format saat user mengetik
+    $(document).on('input', '.saldo-edit-display', function() {
+        var digits = $(this).val().replace(/\D/g, '');
+        var raw    = $(this).closest('.form-group').find('input[type=hidden]');
+        raw.val(digits);
+        $(this).val(digits ? parseInt(digits, 10).toLocaleString('id-ID') : '');
+    });
+});
+</script>
