@@ -15,11 +15,21 @@ if (isset($_POST['update_produk'])) {
     $status = intval($_POST['status'] ?? 1);
 
     // Ambil data lama sebelum update
-    $stmt_old = $koneksi->prepare("SELECT kode, produk, kategori, harga, status FROM tb_produk_orderkuota WHERE id_produk = ?");
+    $stmt_old = $koneksi->prepare("SELECT kode, produk, kategori, harga, status FROM tb_produk_orderkuota WHERE id_produk = ? LIMIT 1");
     $stmt_old->bind_param("i", $id_produk);
     $stmt_old->execute();
-    $old_data_result = $stmt_old->get_result();
-    $old_data = $old_data_result ? $old_data_result->fetch_assoc() : null;
+    $o_kode = $o_produk = $o_kategori = $o_harga = $o_status = null;
+    $stmt_old->bind_result($o_kode, $o_produk, $o_kategori, $o_harga, $o_status);
+    $old_data = null;
+    if ($stmt_old->fetch()) {
+        $old_data = [
+            'kode'     => $o_kode,
+            'produk'   => $o_produk,
+            'kategori' => $o_kategori,
+            'harga'    => $o_harga,
+            'status'   => $o_status,
+        ];
+    }
     $stmt_old->close();
 
     $stmt_update = $koneksi->prepare("UPDATE tb_produk_orderkuota

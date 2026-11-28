@@ -17,14 +17,16 @@ if (empty($id) || !is_numeric($id)) {
 $delete_sql = false;
 $nama_user = '';
 
-$stmt_select = $koneksi->prepare("SELECT * FROM tb_user WHERE id_user = ?");
+$stmt_select = $koneksi->prepare("SELECT nama FROM tb_user WHERE id_user = ? LIMIT 1");
 $stmt_select->bind_param("i", $id);
 $stmt_select->execute();
-$sql = $stmt_select->get_result();
+$nama_user_db = null;
+$stmt_select->bind_result($nama_user_db);
+$has_user = $stmt_select->fetch();
+$stmt_select->close();
 
-if ($sql && $sql->num_rows > 0) {
-    $data = $sql->fetch_assoc();
-    $nama_user = isset($data['nama']) ? $data['nama'] : 'ID: ' . $id;
+if ($has_user) {
+    $nama_user = !empty($nama_user_db) ? $nama_user_db : 'ID: ' . $id;
 
     // Hapus data
     $stmt_delete = $koneksi->prepare("DELETE FROM tb_user WHERE id_user = ?");

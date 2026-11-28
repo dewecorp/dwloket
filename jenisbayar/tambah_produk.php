@@ -59,12 +59,15 @@ if (isset($_POST['tambah_produk'])) {
         $error_msg = "Harga harus lebih dari 0";
     } else {
         // Cek apakah kode sudah ada
-    $check_stmt = $koneksi->prepare("SELECT id_produk FROM tb_produk_orderkuota WHERE kode = ?");
+    $check_stmt = $koneksi->prepare("SELECT id_produk FROM tb_produk_orderkuota WHERE kode = ? LIMIT 1");
     $check_stmt->bind_param("s", $kode);
     $check_stmt->execute();
-    $check_result = $check_stmt->get_result();
+    $dummy_tp_id = null;
+    $check_stmt->bind_result($dummy_tp_id);
+    $code_exists = $check_stmt->fetch();
+    $check_stmt->close();
 
-    if ($check_result && $check_result->num_rows > 0) {
+    if ($code_exists) {
         $error_msg = "Kode produk sudah ada: $kode";
     } else {
         $insert_stmt = $koneksi->prepare("INSERT INTO tb_produk_orderkuota (kode, keterangan, produk, kategori, harga, status, id_bayar) VALUES (?, ?, ?, ?, ?, ?, ?)");

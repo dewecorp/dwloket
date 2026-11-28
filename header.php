@@ -24,11 +24,19 @@ $id = isset($_SESSION['id_user']) ? (int)$_SESSION['id_user'] : 0;
 $tampil = null;
 
 if ($id > 0) {
-	$stmt = $koneksi->prepare("SELECT * FROM tb_user WHERE id_user = ?");
+	$stmt = $koneksi->prepare("SELECT id_user, nama, foto, level FROM tb_user WHERE id_user = ? LIMIT 1");
 	$stmt->bind_param("i", $id);
 	$stmt->execute();
-	$result = $stmt->get_result();
-	$tampil = $result->fetch_assoc();
+	$t_id = $t_nama = $t_foto = $t_level = null;
+	$stmt->bind_result($t_id, $t_nama, $t_foto, $t_level);
+	if ($stmt->fetch()) {
+		$tampil = [
+			'id_user' => $t_id,
+			'nama'    => $t_nama,
+			'foto'    => $t_foto,
+			'level'   => $t_level,
+		];
+	}
 	$stmt->close();
 
 	// Jika user tidak ditemukan atau data tidak valid, redirect ke login
@@ -54,7 +62,9 @@ if ($id > 0) {
     <meta name="description" content="">
     <meta name="author" content="">
     <!-- Favicon icon -->
-    <link rel="icon" type="image/png" sizes="16x16" href="<?=base_url()?>/files/assets/images/dwloket_icon.png">
+    <link rel="shortcut icon" href="<?=base_url('files/assets/images/dwloket_icon.png')?>?v=1">
+    <link rel="icon" type="image/png" sizes="16x16" href="<?=base_url('files/assets/images/dwloket_icon.png')?>?v=1">
+    <link rel="icon" type="image/png" sizes="32x32" href="<?=base_url('files/assets/images/dwloket_icon.png')?>?v=1">
     <title><?= isset($page_title) && !empty($page_title) ? htmlspecialchars($page_title) . ' - ' : '' ?>DW LOKET JEPARA <?= date('Y') ?></title>
     <!-- Custom CSS -->
     <link href="<?=base_url()?>/files/assets/extra-libs/c3/c3.min.css" rel="stylesheet">

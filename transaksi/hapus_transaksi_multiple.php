@@ -22,11 +22,12 @@ if (isset($_POST['id_transaksi']) && is_array($_POST['id_transaksi'])) {
             $stmt_check = $koneksi->prepare("SELECT status, harga FROM transaksi WHERE id_transaksi = ? LIMIT 1");
             $stmt_check->bind_param("i", $id_transaksi);
             $stmt_check->execute();
-            $data_query = $stmt_check->get_result();
-            
-            if ($data_query && $data_query->num_rows > 0) {
-                $data_transaksi = $data_query->fetch_assoc();
+            $tx_status = $tx_harga = null;
+            $stmt_check->bind_result($tx_status, $tx_harga);
+            if ($stmt_check->fetch()) {
+                $data_transaksi = ['status' => $tx_status, 'harga' => $tx_harga];
             }
+            $stmt_check->close();
 
             $stmt_del = $koneksi->prepare("DELETE FROM transaksi WHERE id_transaksi = ?");
             $stmt_del->bind_param("i", $id_transaksi);

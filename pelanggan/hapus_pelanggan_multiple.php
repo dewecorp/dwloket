@@ -16,15 +16,14 @@ if (isset($_POST['id_pelanggan']) && is_array($_POST['id_pelanggan'])) {
 
         if ($id_pelanggan > 0) {
             // Ambil data sebelum hapus untuk log
-            $stmt_select = $koneksi->prepare("SELECT * FROM pelanggan WHERE id_pelanggan = ?");
+            $stmt_select = $koneksi->prepare("SELECT nama FROM pelanggan WHERE id_pelanggan = ? LIMIT 1");
             $stmt_select->bind_param("i", $id_pelanggan);
             $stmt_select->execute();
-            $sql_data = $stmt_select->get_result();
-            
+            $pel_nama = null;
+            $stmt_select->bind_result($pel_nama);
             $nama_pelanggan = '';
-            if ($sql_data && $sql_data->num_rows > 0) {
-                $data = $sql_data->fetch_assoc();
-                $nama_pelanggan = isset($data['nama']) ? $data['nama'] : 'ID: ' . $id_pelanggan;
+            if ($stmt_select->fetch()) {
+                $nama_pelanggan = !empty($pel_nama) ? $pel_nama : 'ID: ' . $id_pelanggan;
             }
             $stmt_select->close();
 

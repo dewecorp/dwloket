@@ -18,13 +18,16 @@ if (isset($_POST['simpan']) && isset($_POST['jenis'])) {
         $success = false;
     } else {
         // Cek apakah jenis bayar sudah ada
-        $check_query = "SELECT id_bayar FROM tb_jenisbayar WHERE jenis_bayar = ?";
+        $check_query = "SELECT id_bayar FROM tb_jenisbayar WHERE jenis_bayar = ? LIMIT 1";
         $stmt_check = $koneksi->prepare($check_query);
         $stmt_check->bind_param("s", $jenis);
         $stmt_check->execute();
-        $check_result = $stmt_check->get_result();
+        $dummy_id = null;
+        $stmt_check->bind_result($dummy_id);
+        $exists = $stmt_check->fetch();
+        $stmt_check->close();
 
-        if ($check_result && $check_result->num_rows > 0) {
+        if ($exists) {
             $message = "Jenis pembayaran '$jenis' sudah ada!";
             $success = false;
         } else {
@@ -138,13 +141,16 @@ if (isset($_POST['tambah_produk_modal'])) {
         $_SESSION['tambah_success'] = false;
     } else {
         // Cek apakah kode sudah ada
-        $check_query = "SELECT id_produk FROM tb_produk_orderkuota WHERE kode = ?";
+        $check_query = "SELECT id_produk FROM tb_produk_orderkuota WHERE kode = ? LIMIT 1";
         $stmt_check = $koneksi->prepare($check_query);
         $stmt_check->bind_param("s", $kode);
         $stmt_check->execute();
-        $check_result = $stmt_check->get_result();
+        $dummy_pid = null;
+        $stmt_check->bind_result($dummy_pid);
+        $exists = $stmt_check->fetch();
+        $stmt_check->close();
 
-        if ($check_result && $check_result->num_rows > 0) {
+        if ($exists) {
             $_SESSION['tambah_message'] = "Kode produk sudah ada: $kode";
             $_SESSION['tambah_success'] = false;
         } else {

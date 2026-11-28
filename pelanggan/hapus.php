@@ -17,14 +17,16 @@ if (empty($id) || !is_numeric($id)) {
 $delete_sql = false;
 $nama_pelanggan = '';
 
-$stmt_select = $koneksi->prepare("SELECT * FROM pelanggan WHERE id_pelanggan = ?");
+$stmt_select = $koneksi->prepare("SELECT nama FROM pelanggan WHERE id_pelanggan = ? LIMIT 1");
 $stmt_select->bind_param("i", $id);
 $stmt_select->execute();
-$sql = $stmt_select->get_result();
+$pel_nama = null;
+$stmt_select->bind_result($pel_nama);
+$has_pel = $stmt_select->fetch();
+$stmt_select->close();
 
-if ($sql && $sql->num_rows > 0) {
-    $data = $sql->fetch_assoc();
-    $nama_pelanggan = isset($data['nama']) ? $data['nama'] : 'ID: ' . $id;
+if ($has_pel) {
+    $nama_pelanggan = !empty($pel_nama) ? $pel_nama : 'ID: ' . $id;
 
     // Hapus data
     $stmt_delete = $koneksi->prepare("DELETE FROM pelanggan WHERE id_pelanggan = ?");

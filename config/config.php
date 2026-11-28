@@ -35,29 +35,20 @@ function base_url($url = null) {
     // Deteksi protocol (http/https)
     $protocol = isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? "https://" : "http://";
 
-    // Deteksi host (localhost, 127.0.0.1, atau domain lain)
+    // Deteksi host
     $host = $_SERVER['HTTP_HOST'];
 
-    // Deteksi folder project (asumsi folder dwloket_ok ada di root web server)
-    // Jika script dijalankan dari h:\laragon\www\dwloket_ok\index.php
-    // $_SERVER['SCRIPT_NAME'] biasanya /dwloket_ok/index.php
-    $script_name = $_SERVER['SCRIPT_NAME'];
-    $script_dir = dirname($script_name);
+    // Hitung subfolder dari SCRIPT_NAME secara dinamis
+    // Contoh SCRIPT_NAME: /auth/login.php atau /index.php
+    // __DIR__ dari config.php = /home/.../public_html/loket.hdmedia.my.id/config
+    // DOCUMENT_ROOT          = /home/.../public_html
+    $docroot     = rtrim(str_replace('\\', '/', $_SERVER['DOCUMENT_ROOT'] ?? ''), '/');
+    $project_dir = rtrim(str_replace('\\', '/', dirname(__DIR__)), '/');
 
-    // Bersihkan path dari subfolder (misal /auth, /home)
-    // Kita asumsikan config.php ada di /config, jadi root adalah parent dari config
-    // Tapi fungsi ini dipanggil dari mana saja.
-    // Cara paling aman untuk struktur saat ini (h:\laragon\www\dwloket_ok):
-    // Hardcode path relatif web server jika di localhost/dwloket_ok
-
-    // Path URL di depan domain: kosong jika DOCUMENT_ROOT = folder project (virtual host Laragon),
-    // atau /nama_folder jika project di bawah www (mis. localhost/dwloket_ok/...).
-    $docroot = str_replace('\\', '/', rtrim($_SERVER['DOCUMENT_ROOT'] ?? '', '/'));
-    $project_root = str_replace('\\', '/', dirname(__DIR__));
-    if ($docroot !== '' && strcasecmp($docroot, $project_root) === 0) {
-        $base_path = "";
+    if ($docroot !== '' && stripos($project_dir, $docroot) === 0) {
+        $base_path = substr($project_dir, strlen($docroot));
     } else {
-        $base_path = "/dwloket_ok"; // Sesuaikan jika nama folder di htdocs berbeda
+        $base_path = '';
     }
 
     $root_url = $protocol . $host . $base_path;

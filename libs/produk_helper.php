@@ -43,12 +43,20 @@ function getProdukByKategori($id_bayar = null, $kategori = null, $only_active = 
     }
     
     $stmt->execute();
-    $result = $stmt->get_result();
+    $stmt->store_result();
     $produk = [];
 
-    if ($result) {
-        while ($row = $result->fetch_assoc()) {
-            $produk[] = $row;
+    $meta = $stmt->result_metadata();
+    if ($meta) {
+        $row = [];
+        $refs = [];
+        while ($field = $meta->fetch_field()) {
+            $row[$field->name] = null;
+            $refs[] = &$row[$field->name];
+        }
+        call_user_func_array([$stmt, 'bind_result'], $refs);
+        while ($stmt->fetch()) {
+            $produk[] = array_map(fn($v) => $v, $row);
         }
     }
     $stmt->close();
@@ -73,16 +81,25 @@ function getProdukByKode($kode) {
     $stmt = $koneksi->prepare($query);
     $stmt->bind_param("s", $kode);
     $stmt->execute();
-    $result = $stmt->get_result();
+    $stmt->store_result();
 
-    if ($result && $result->num_rows > 0) {
-        $row = $result->fetch_assoc();
-        $stmt->close();
-        return $row;
+    $data = null;
+    $meta = $stmt->result_metadata();
+    if ($meta && $stmt->num_rows > 0) {
+        $row = [];
+        $refs = [];
+        while ($field = $meta->fetch_field()) {
+            $row[$field->name] = null;
+            $refs[] = &$row[$field->name];
+        }
+        call_user_func_array([$stmt, 'bind_result'], $refs);
+        if ($stmt->fetch()) {
+            $data = array_map(fn($v) => $v, $row);
+        }
     }
     $stmt->close();
 
-    return null;
+    return $data;
 }
 
 /**
@@ -148,13 +165,20 @@ function searchProduk($keyword, $only_active = true) {
     $search_term = "%" . $keyword . "%";
     $stmt->bind_param("sss", $search_term, $search_term, $search_term);
     $stmt->execute();
-    
-    $result = $stmt->get_result();
+    $stmt->store_result();
     $produk = [];
 
-    if ($result) {
-        while ($row = $result->fetch_assoc()) {
-            $produk[] = $row;
+    $meta = $stmt->result_metadata();
+    if ($meta) {
+        $row = [];
+        $refs = [];
+        while ($field = $meta->fetch_field()) {
+            $row[$field->name] = null;
+            $refs[] = &$row[$field->name];
+        }
+        call_user_func_array([$stmt, 'bind_result'], $refs);
+        while ($stmt->fetch()) {
+            $produk[] = array_map(fn($v) => $v, $row);
         }
     }
     $stmt->close();
