@@ -43,7 +43,6 @@ if ($sql && $sql->num_rows > 0) {
     $nama_user = 'Data tidak ditemukan';
     $delete_sql = false;
 }
-$stmt_select->close();
 ?>
 <!DOCTYPE html>
 <html>
