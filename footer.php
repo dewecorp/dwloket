@@ -259,7 +259,16 @@ function updateSistem() {
 			dataType: 'json',
 			success: function(res) {
 				if (res.success) {
-					Swal.fire({ icon: 'success', title: 'Berhasil!', text: res.message, confirmButtonColor: '#28a745', timer: 5000, timerProgressBar: true });
+					Swal.fire({
+						icon: 'success',
+						title: 'Berhasil!',
+						text: res.message,
+						showConfirmButton: false,
+						timer: 2500,
+						timerProgressBar: true
+					}).then(() => {
+						window.location.reload();
+					});
 				} else {
 					Swal.fire({ icon: 'error', title: 'Gagal!', text: res.message, confirmButtonColor: '#dc3545' });
 				}
@@ -267,13 +276,28 @@ function updateSistem() {
 			error: function(xhr, status, error) {
 				let msg = 'Terjadi kesalahan: ' + (error || 'Tidak dapat terhubung ke server');
 				if (xhr.responseText) {
-					// Bersihkan tag HTML jika ada error PHP
-					let cleanText = xhr.responseText.replace(/<[^>]*>?/gm, ' ').replace(/\s+/g, ' ').trim();
-					if (cleanText.length > 0) {
-						msg = cleanText.substring(0, 300);
+					try {
+						let jsonErr = JSON.parse(xhr.responseText);
+						if (jsonErr && jsonErr.message) {
+							msg = jsonErr.message;
+						}
+					} catch (e) {
+						let cleanText = xhr.responseText.replace(/<[^>]*>?/gm, ' ').replace(/\s+/g, ' ').trim();
+						if (cleanText.length > 0) {
+							msg = cleanText.substring(0, 300);
+						}
 					}
 				}
-				Swal.fire({ icon: 'error', title: 'Gagal!', text: msg, confirmButtonColor: '#dc3545' });
+				Swal.fire({
+					icon: 'error',
+					title: 'Gagal!',
+					text: msg,
+					confirmButtonColor: '#dc3545'
+				}).then(() => {
+					if (msg.indexOf('Token') !== -1 || msg.indexOf('token') !== -1) {
+						window.location.reload();
+					}
+				});
 			}
 		});
 	});
