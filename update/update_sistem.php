@@ -212,11 +212,12 @@ try {
 		throw new Exception('Struktur file pembaruan tidak valid');
 	}
 
-	// -- EKSKLUSI FILE BERBAHAYA -----------------------------------------
+	// -- EKSKLUSI FILE BERBAHAYA & FOLDER BERAT -------------------------
 	$exclude_patterns = [
 		'/\.bat$/i',
 		'/\.sql$/i',
 		'/\.zip$/i',
+		'/\.rar$/i',
 		'/\.htaccess$/i',
 		'/\.htpasswd$/i',
 		'/\.phtml$/i',
@@ -230,12 +231,18 @@ try {
 		'/\.phar$/i',
 		'/\.php\./i',
 		'/\.suspected$/i',
-		'/^config\//',
-		'/^backups\//',
-		'/^logs\//',
-		'/^vendor\//',
-		'/^database\//',
-		'/^\.git\//',
+		'/^config\//i',
+		'/^backups\//i',
+		'/^logs\//i',
+		'/^vendor\//i',
+		'/^database\//i',
+		'/^\.git\//i',
+		'/^node_modules\//i',
+		'/^files\/vendor\//i',
+		'/^files\/node_modules\//i',
+		'/^files\/src\//i',
+		'/^files\/scss\//i',
+		'/^files\/docs\//i',
 	];
 
 	$project_root = realpath(__DIR__ . '/..');
@@ -252,7 +259,7 @@ try {
 		$relative_path = substr($file->getPathname(), strlen($repo_root) + 1);
 		$relative_path = str_replace('\\', '/', $relative_path);
 
-		// Cek ekstensi dilarang
+		// Cek ekstensi / folder dilarang
 		$exclude = false;
 		foreach ($exclude_patterns as $pattern) {
 			if (preg_match($pattern, $relative_path)) {
@@ -266,27 +273,37 @@ try {
 			continue;
 		}
 
-		// -- SCAN BACKDOOR UNTUK FILE PHP ---------------------------------
-		if ($file->isFile() && preg_match('/\.php$/i', $file->getFilename())) {
-			$found = scan_backdoor($file->getPathname());
-			if (!empty($found)) {
-				$backdoors[] = [
-					'file' => $relative_path,
-					'pola' => $found,
-				];
-			}
-		}
-
 		$target = $project_root . '/' . $relative_path;
 
 		if ($file->isDir()) {
 			if (!is_dir($target)) {
-				mkdir($target, 0777, true);
+				@mkdir($target, 0755, true);
 			}
 		} else {
+			// Optimasi kecepatan: jika file sudah ada & identik, lewati
+			if (file_exists($target) && filesize($target) === $file->getSize()) {
+				if (sha1_file($target) === sha1_file($file->getPathname())) {
+					$skipped++;
+					continue;
+				}
+			}
+
+			// -- SCAN BACKDOOR HANYA UNTUK FILE PHP YANG BERUBAH/BARU -----
+			if (preg_match('/\.php$/i', $file->getFilename())) {
+				$found = scan_backdoor($file->getPathname());
+				if (!empty($found)) {
+					$backdoors[] = [
+						'file' => $relative_path,
+						'pola' => $found,
+					];
+					$skipped++;
+					continue; // Keamanan: jangan salin file yang mencurigakan
+				}
+			}
+
 			$target_dir = dirname($target);
 			if (!is_dir($target_dir)) {
-				mkdir($target_dir, 0777, true);
+				@mkdir($target_dir, 0755, true);
 			}
 			copy($file->getPathname(), $target);
 			$copied++;
