@@ -263,11 +263,14 @@ function updateSistem() {
 						icon: 'success',
 						title: 'Berhasil!',
 						text: res.message,
-						showConfirmButton: false,
-						timer: 2500,
-						timerProgressBar: true
-					}).then(() => {
-						window.location.reload();
+						showConfirmButton: true,
+						confirmButtonText: 'OK',
+						confirmButtonColor: '#28a745',
+						allowOutsideClick: false
+					}).then((result) => {
+						if (result.isConfirmed) {
+							window.location.reload();
+						}
 					});
 				} else {
 					Swal.fire({ icon: 'error', title: 'Gagal!', text: res.message, confirmButtonColor: '#dc3545' });
