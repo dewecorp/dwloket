@@ -1,5 +1,10 @@
 <?php
+// Tangkap output tak terduga agar JSON selalu valid
+ob_start();
+
 require_once __DIR__ . '/../config/config.php';
+
+header('Content-Type: application/json; charset=utf-8');
 
 /**
  * SECURITY: Update sistem dengan proteksi backdoor
@@ -68,7 +73,11 @@ function rrmdir($dir) {
 
 // -- Helper: log aktivitas -----------------------------------------------
 function log_update($koneksi, $status, $pesan) {
-	$log_file = __DIR__ . '/../logs/update.log';
+	$logs_dir = __DIR__ . '/../logs';
+	if (!is_dir($logs_dir)) {
+		@mkdir($logs_dir, 0755, true);
+	}
+	$log_file = $logs_dir . '/update.log';
 	$time = date('Y-m-d H:i:s');
 	$user = $_SESSION['username'] ?? 'unknown';
 	$ip = $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
@@ -161,11 +170,21 @@ try {
 		throw new Exception('Gagal mengunduh pembaruan (' . $err_msg . ')');
 	}
 
-	// Validasi file ZIP
-	$finfo = new finfo(FILEINFO_MIME_TYPE);
-	$mime = $finfo->file($zip_file);
-	if (strpos($mime, 'zip') === false && strpos($mime, 'octet-stream') === false) {
-		throw new Exception('File unduhan bukan ZIP yang valid (' . $mime . ')');
+	// Validasi file ZIP (fallback jika finfo tidak ada)
+	if (class_exists('finfo')) {
+		$finfo = new finfo(FILEINFO_MIME_TYPE);
+		$mime = $finfo->file($zip_file);
+		if (strpos($mime, 'zip') === false && strpos($mime, 'octet-stream') === false) {
+			throw new Exception('File unduhan bukan ZIP yang valid (' . $mime . ')');
+		}
+	} else {
+		// Validasi magic number file zip (PK\x03\x04)
+		$fh = fopen($zip_file, 'rb');
+		$sig = fread($fh, 4);
+		fclose($fh);
+		if ($sig !== "PK\x03\x04") {
+			throw new Exception('File unduhan bukan ZIP yang valid');
+		}
 	}
 
 	// Ekstrak ZIP
@@ -291,6 +310,7 @@ try {
 	log_update($koneksi, 'SUKSES', $message);
 	$_SESSION['update_token'] = bin2hex(random_bytes(32));
 
+	if (ob_get_length()) ob_clean();
 	echo json_encode([
 		'success' => true,
 		'message' => $message,
@@ -304,6 +324,7 @@ try {
 	log_update($koneksi, 'GAGAL', $e->getMessage());
 	$_SESSION['update_token'] = bin2hex(random_bytes(32));
 
+	if (ob_get_length()) ob_clean();
 	echo json_encode([
 		'success' => false,
 		'message' => 'Gagal: ' . $e->getMessage(),

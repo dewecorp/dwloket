@@ -265,7 +265,15 @@ function updateSistem() {
 				}
 			},
 			error: function(xhr, status, error) {
-				Swal.fire({ icon: 'error', title: 'Gagal!', text: 'Terjadi kesalahan: ' + (error || 'Tidak dapat terhubung ke server'), confirmButtonColor: '#dc3545' });
+				let msg = 'Terjadi kesalahan: ' + (error || 'Tidak dapat terhubung ke server');
+				if (xhr.responseText) {
+					// Bersihkan tag HTML jika ada error PHP
+					let cleanText = xhr.responseText.replace(/<[^>]*>?/gm, ' ').replace(/\s+/g, ' ').trim();
+					if (cleanText.length > 0) {
+						msg = cleanText.substring(0, 300);
+					}
+				}
+				Swal.fire({ icon: 'error', title: 'Gagal!', text: msg, confirmButtonColor: '#dc3545' });
 			}
 		});
 	});
