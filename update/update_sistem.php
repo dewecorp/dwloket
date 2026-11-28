@@ -310,6 +310,11 @@ try {
 	}
 
 	log_update($koneksi, 'SUKSES', $message);
+
+	// Catat ke log aktivitas database (tampil di dashboard aktivitas)
+	require_once __DIR__ . '/../libs/log_activity.php';
+	@log_activity('update', 'system', 'Pembaruan sistem berhasil (' . $copied . ' file diperbarui, ' . $skipped . ' dilewati)');
+
 	$_SESSION['update_token'] = bin2hex(random_bytes(32));
 
 	if (ob_get_length()) ob_clean();
@@ -327,6 +332,10 @@ try {
 	}
 
 	log_update($koneksi, 'GAGAL', $e->getMessage());
+
+	// Catat ke log aktivitas database jika gagal
+	require_once __DIR__ . '/../libs/log_activity.php';
+	@log_activity('update', 'system', 'Pembaruan sistem gagal: ' . $e->getMessage());
 
 	if (ob_get_length()) ob_clean();
 	echo json_encode([
