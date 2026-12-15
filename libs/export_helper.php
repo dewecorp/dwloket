@@ -74,7 +74,7 @@ function exportToPDF($title, $headers, $data, $filename = 'export') {
             text-align: left;
         }
         th {
-            background-color: #4e73df;
+            background-color: #047857;
             color: white;
             font-weight: bold;
         }

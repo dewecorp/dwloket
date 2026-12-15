@@ -58,7 +58,7 @@ $struk_actions['shareUrl'] = $struk_actions['printUrl'];
             box-shadow: 0 8px 25px rgba(0,0,0,0.15);
         }
         .detail-header {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #047857 0%, #065f46 100%);
             color: white;
             padding: 25px;
             border-radius: 15px 15px 0 0;
@@ -86,7 +86,7 @@ $struk_actions['shareUrl'] = $struk_actions['printUrl'];
         }
         .detail-label i {
             margin-right: 10px;
-            color: #667eea;
+            color: #047857;
             width: 20px;
             font-size: 1rem;
         }
@@ -119,7 +119,7 @@ $struk_actions['shareUrl'] = $struk_actions['printUrl'];
         }
         .info-box {
             background: #f8f9fa;
-            border-left: 4px solid #667eea;
+            border-left: 4px solid #047857;
             padding: 15px;
             border-radius: 5px;
             margin-top: 5px;
@@ -226,7 +226,7 @@ $struk_actions['shareUrl'] = $struk_actions['printUrl'];
                                         data-placement="top"
                                         title="Copy ID/PEL"
                                         id="copyBtnDetail">
-                                    <i class="fa fa-copy" style="color:#007bff !important"></i>
+                                    <i class="fa fa-copy" style="color:#047857 !important"></i>
                                 </button>
                                 <span class="copy-feedback ml-2" id="copyFeedbackDetail" style="display: none; color: #28a745; font-size: 0.85rem; font-weight: 500;">
                                     <i class="fa fa-check"></i> Sudah Disalin

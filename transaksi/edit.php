@@ -335,7 +335,7 @@ if ($sql_jenis) {
             box-shadow: none;
         }
         .btn-link:hover {
-            color: #007bff !important;
+            color: #047857 !important;
         }
         .btn-link:not(.collapsed) {
             color: #495057;
@@ -380,7 +380,7 @@ if ($sql_jenis) {
             padding: 0.6rem 0.75rem;
         }
         .form-control:focus {
-            border-color: #667eea;
+            border-color: #047857;
             box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
             outline: 0;
         }

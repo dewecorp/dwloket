@@ -458,14 +458,14 @@ if (count($backups) > 0) {
 
         <div class="row">
             <!-- Backup Section -->
-            <div class="col-lg-6">
-                <div class="modern-card">
+            <div class="col-lg-6 d-flex">
+                <div class="modern-card h-100 w-100 d-flex flex-column">
                     <div class="modern-card-header">
                         <h4>
                             <i class="fa fa-database"></i> Backup Database
                         </h4>
                     </div>
-                    <div class="modern-card-body">
+                    <div class="modern-card-body flex-grow-1 d-flex flex-column">
                         <p class="text-muted">Buat backup database untuk keamanan data</p>
 
                         <div class="alert alert-info">
@@ -473,30 +473,30 @@ if (count($backups) > 0) {
                             <strong>Info:</strong> Backup akan menyimpan semua tabel dan data ke file SQL
                         </div>
 
-                        <form method="POST" id="backupForm">
-                            <button type="submit" name="backup" class="btn btn-primary btn-lg btn-block" id="btnBackup">
-                                <i class="fa fa-download"></i> Buat Backup Sekarang
-                            </button>
-                        </form>
-
-                        <div class="mt-3">
+                        <div class="mb-3">
                             <small class="text-muted">
                                 <i class="fa fa-clock-o"></i> Proses backup mungkin memakan waktu beberapa menit tergantung ukuran database
                             </small>
                         </div>
+
+                        <form method="POST" id="backupForm" class="mt-auto">
+                            <button type="submit" name="backup" class="btn btn-primary btn-lg btn-block" id="btnBackup">
+                                <i class="fa fa-download"></i> Buat Backup Sekarang
+                            </button>
+                        </form>
                     </div>
                 </div>
             </div>
 
             <!-- Restore Section -->
-            <div class="col-lg-6">
-                <div class="modern-card">
+            <div class="col-lg-6 d-flex">
+                <div class="modern-card h-100 w-100 d-flex flex-column">
                     <div class="modern-card-header">
                         <h4>
                             <i class="fa fa-upload"></i> Restore Database
                         </h4>
                     </div>
-                    <div class="modern-card-body">
+                    <div class="modern-card-body flex-grow-1 d-flex flex-column">
                         <p class="text-muted">Restore database dari file backup</p>
 
                         <div class="alert alert-warning">
@@ -504,7 +504,7 @@ if (count($backups) > 0) {
                             <strong>Peringatan:</strong> Restore akan mengganti semua data yang ada dengan data dari backup!
                         </div>
 
-                        <form method="POST" enctype="multipart/form-data" id="restoreForm">
+                        <form method="POST" enctype="multipart/form-data" id="restoreForm" class="mt-auto">
                             <div class="form-group">
                                 <label for="backup_file">Pilih File Backup (.sql)</label>
                                 <input type="file" name="backup_file" id="backup_file" class="form-control" accept=".sql" required>

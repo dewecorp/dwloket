@@ -395,130 +395,18 @@ if ($id > 0) {
                 height: 34px !important;
                 border-radius: 50%;
                 object-fit: cover;
-                border: 2px solid rgba(255, 255, 255, 0.85);
+                border: 2px solid rgba(15, 23, 42, 0.12);
                 display: block;
             }
         }
 
-        /* Navbar gradasi biru tua */
-        #main-wrapper .topbar,
-        #main-wrapper .topbar .top-navbar,
-        #main-wrapper .topbar .navbar-header,
-        #main-wrapper .topbar .navbar-collapse {
-            background: #764ba2 !important;
-        }
-
-        #main-wrapper .topbar .navbar-header {
-            box-shadow: none !important;
-        }
-
-        #main-wrapper .topbar .navbar-collapse {
-            border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
-        }
-
-        #main-wrapper .topbar,
-        #main-wrapper .topbar .navbar-collapse .navbar-nav.float-left,
-        #main-wrapper .topbar .navbar-collapse .navbar-nav.float-left * {
-            color: rgba(255, 255, 255, 0.92) !important;
-        }
-
-        #main-wrapper .topbar .nav-link,
-        #main-wrapper .topbar .nav-link *,
-        #main-wrapper .topbar .nav-toggler,
-        #main-wrapper .topbar .topbartoggler,
-        #main-wrapper .topbar .text-dark {
-            color: rgba(255, 255, 255, 0.92) !important;
-        }
-
-        #main-wrapper .topbar .navbar-collapse .text-muted,
-        #main-wrapper .topbar .navbar-collapse .text-muted * {
-            color: rgba(255, 255, 255, 0.75) !important;
-        }
-
-        /* Logo shadow putih agar kontras di navbar berwarna gelap */
-        #main-wrapper .topbar .navbar-brand img.dark-logo {
-            filter: drop-shadow(0 1px 2px rgba(255, 255, 255, 0.85))
-                    drop-shadow(0 0 6px rgba(255, 255, 255, 0.35));
-        }
-
-        #main-wrapper .topbar .svg-icon,
-        #main-wrapper .topbar .svg-icon * {
-            stroke: rgba(255, 255, 255, 0.92) !important;
-        }
-
-        #main-wrapper .topbar .nav-item.dropdown > .nav-link .svg-icon,
-        #main-wrapper .topbar .nav-item.dropdown > .nav-link .svg-icon * {
-            stroke: #555 !important;
-        }
-
-        #main-wrapper .topbar .dropdown-menu,
-        #main-wrapper .topbar .dropdown-menu * {
-            color: #000000 !important;
-        }
-
-        #main-wrapper .topbar .dropdown-menu .svg-icon,
-        #main-wrapper .topbar .dropdown-menu .svg-icon * {
-            stroke: #555 !important;
-        }
-
-        /* Sidebar gradasi biru tua */
-        #main-wrapper .left-sidebar,
-        #main-wrapper .left-sidebar .scroll-sidebar,
-        #main-wrapper .left-sidebar .sidebar-nav {
-            background: #764ba2 !important;
-        }
-
-        #main-wrapper .left-sidebar .sidebar-nav .nav-small-cap,
-        #main-wrapper .left-sidebar .sidebar-nav .nav-small-cap * {
-            color: rgba(255, 255, 255, 0.75) !important;
-        }
-
-        #main-wrapper .left-sidebar .sidebar-nav .sidebar-link,
-        #main-wrapper .left-sidebar .sidebar-nav .sidebar-link * {
-            color: rgba(255, 255, 255, 0.92) !important;
-        }
-
-        #main-wrapper .left-sidebar .sidebar-nav .feather-icon,
-        #main-wrapper .left-sidebar .sidebar-nav .feather-icon * {
-            stroke: rgba(255, 255, 255, 0.92) !important;
-        }
-
-        #main-wrapper .left-sidebar .sidebar-nav .list-divider {
-            background: rgba(255, 255, 255, 0.12) !important;
-        }
-
-        #main-wrapper .left-sidebar .sidebar-nav .sidebar-item > .sidebar-link:hover,
-        #main-wrapper .left-sidebar .sidebar-nav .sidebar-item.selected > .sidebar-link,
-        #main-wrapper .left-sidebar .sidebar-nav .sidebar-item.active > .sidebar-link {
-            background: rgba(255, 255, 255, 0.15) !important;
-            border-radius: 10px;
-        }
-
-        #main-wrapper .left-sidebar .sidebar-nav .sidebar-item.selected > .sidebar-link,
-        #main-wrapper .left-sidebar .sidebar-nav .sidebar-item.active > .sidebar-link {
-            position: relative;
-            font-weight: 600;
-            background: rgba(255, 255, 255, 0.18) !important;
-        }
-
-        #main-wrapper .left-sidebar .sidebar-nav .sidebar-item.selected > .sidebar-link::before,
-        #main-wrapper .left-sidebar .sidebar-nav .sidebar-item.active > .sidebar-link::before {
-            content: '';
-            position: absolute;
-            left: 0;
-            top: 50%;
-            transform: translateY(-50%);
-            width: 4px;
-            height: 60%;
-            background: #fff;
-            border-radius: 0 4px 4px 0;
-        }
+        /* Navbar & sidebar mengikuti tema modern-ui.css */
 
         /* Tombol copy ID: paksa kontras biru (mengalahkan .btn color:#fff) */
         button.copy-btn-detail,
         button[id^="copyBtn"],
         button[id^="copyBtn_"] {
-            border: 1px solid #007bff !important;
+            border: 1px solid #047857 !important;
             background-color: #ffffff !important;
         }
         button.copy-btn-detail i,
@@ -527,12 +415,12 @@ if ($id > 0) {
         button[id^="copyBtn"] i:before,
         button[id^="copyBtn_"] i,
         button[id^="copyBtn_"] i:before {
-            color: #007bff !important;
+            color: #047857 !important;
         }
         button.copy-btn-detail:hover,
         button[id^="copyBtn"]:hover,
         button[id^="copyBtn_"]:hover {
-            border-color: #007bff !important;
+            border-color: #047857 !important;
             background-color: #e7f1ff !important;
         }
         button.copy-btn-detail:hover i,
@@ -541,10 +429,12 @@ if ($id > 0) {
         button[id^="copyBtn"]:hover i:before,
         button[id^="copyBtn_"]:hover i,
         button[id^="copyBtn_"]:hover i:before {
-            color: #007bff !important;
+            color: #047857 !important;
         }
     </style>
 
+    <!-- Modern UI (dimuat terakhir agar meng-override style lama) -->
+    <link href="<?=base_url()?>/files/dist/css/modern-ui.css?v=<?=time()?>" rel="stylesheet">
 </head>
 
 <body>
@@ -610,12 +500,18 @@ if ($id > 0) {
                 <div class="navbar-collapse collapse" id="navbarSupportedContent">
                     <!-- Tanggal untuk desktop dan tablet -->
                     <ul class="navbar-nav float-left mr-auto ml-3 pl-1 d-none d-md-flex">
-                        <?php $date = date('Y-m-d'); echo format_hari_tanggal($date) ?>
+                        <li class="nav-item topbar-date">
+                            <i data-feather="calendar" class="topbar-date-icon"></i>
+                            <span><?php $date = date('Y-m-d'); echo format_hari_tanggal($date) ?></span>
+                        </li>
                     </ul>
 
                     <!-- Tanggal untuk mobile (ditampilkan di baris terpisah) -->
                     <div class="d-flex d-md-none w-100 justify-content-center mb-2 px-3">
-                        <span class="text-muted small"><?php $date = date('Y-m-d'); echo format_hari_tanggal($date) ?></span>
+                        <span class="topbar-date topbar-date-mobile">
+                            <i data-feather="calendar" class="topbar-date-icon"></i>
+                            <span><?php $date = date('Y-m-d'); echo format_hari_tanggal($date) ?></span>
+                        </span>
                     </div>
 
                     <ul class="navbar-nav float-right">

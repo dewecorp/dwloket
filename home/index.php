@@ -56,33 +56,15 @@ $pendapatan_bulan_ini_query = $koneksi->query("SELECT SUM(CAST(harga AS UNSIGNED
 $pendapatan_bulan_ini = $pendapatan_bulan_ini_query->fetch_assoc();
 $total_pendapatan_bulan_ini = $pendapatan_bulan_ini['total'] ?: 0;
 ?>
-<!DOCTYPE html>
-<html dir="ltr" lang="en">
-    <head>
-        <meta charset="utf-8">
-        <meta http-equiv="X-UA-Compatible" content="IE=edge">
-        <!-- Tell the browser to be responsive to screen width -->
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="description" content="">
-        <meta name="author" content="">
-        <!-- Favicon icon -->
-        <link rel="icon" type="image/png" sizes="16x16" href="<?=base_url()?>/files/assets/images/dwloket_icon.png">
-        <title>Dashboard</title>
-        <!-- Custom CSS -->
-        <link href="<?=base_url()?>/files/assets/extra-libs/c3/c3.min.css" rel="stylesheet">
-        <link href="<?=base_url()?>/files/assets/libs/chartist/dist/chartist.min.css" rel="stylesheet">
-        <link href="<?=base_url()?>/files/assets/extra-libs/jvector/jquery-jvectormap-2.0.2.css" rel="stylesheet" />
-        <!-- Custom CSS -->
-        <link href="<?=base_url()?>/files/dist/css/style.min.css" rel="stylesheet">
         <style>
         .border-left-primary {
-            border-left: 0.25rem solid #4e73df !important;
+            border-left: 0.25rem solid #047857 !important;
         }
         .border-left-success {
-            border-left: 0.25rem solid #1cc88a !important;
+            border-left: 0.25rem solid #10b981 !important;
         }
         .border-left-info {
-            border-left: 0.25rem solid #36b9cc !important;
+            border-left: 0.25rem solid #0d9488 !important;
         }
         .border-left-warning {
             border-left: 0.25rem solid #f6c23e !important;
@@ -127,7 +109,7 @@ $total_pendapatan_bulan_ini = $pendapatan_bulan_ini['total'] ?: 0;
             padding: 0;
         }
         .c3 svg {
-            font-family: 'Arial', sans-serif;
+            font-family: var(--dwl-font, 'DWL Sans'), sans-serif;
             overflow: hidden !important;
         }
         .c3-axis-x .tick text,
@@ -245,10 +227,10 @@ $total_pendapatan_bulan_ini = $pendapatan_bulan_ini['total'] ?: 0;
             position: relative;
         }
         .border-left-primary {
-            border-left: 0.25rem solid #4e73df !important;
+            border-left: 0.25rem solid #047857 !important;
         }
         .border-left-success {
-            border-left: 0.25rem solid #1cc88a !important;
+            border-left: 0.25rem solid #10b981 !important;
         }
         .border-left-warning {
             border-left: 0.25rem solid #f6c23e !important;
@@ -257,22 +239,22 @@ $total_pendapatan_bulan_ini = $pendapatan_bulan_ini['total'] ?: 0;
             border-left: 0.25rem solid #e74a3b !important;
         }
         .border-left-info {
-            border-left: 0.25rem solid #36b9cc !important;
+            border-left: 0.25rem solid #0d9488 !important;
         }
         .bg-primary {
-            background-color: #4e73df !important;
+            background-color: #047857 !important;
         }
         .bg-success {
-            background-color: #1cc88a !important;
+            background-color: #10b981 !important;
         }
         .bg-warning {
-            background-color: #f6c23e !important;
+            background-color: #f59e0b !important;
         }
         .bg-danger {
-            background-color: #e74a3b !important;
+            background-color: #ef4444 !important;
         }
         .bg-info {
-            background-color: #36b9cc !important;
+            background-color: #0d9488 !important;
         }
         .card.border-left-primary,
         .card.border-left-success,
@@ -282,13 +264,15 @@ $total_pendapatan_bulan_ini = $pendapatan_bulan_ini['total'] ?: 0;
             border-top: 0;
             border-right: 0;
             border-bottom: 0;
-            border-radius: 10px;
+            border-radius: 14px;
         }
 
         .stat-card {
             transition: transform .2s, box-shadow .2s;
-            border: none !important;
-            border-radius: 12px !important;
+            border: 1px solid #e7e7ea !important;
+            border-radius: 14px !important;
+            background: #ffffff !important;
+            box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 10px 30px -24px rgba(15,23,42,.25) !important;
             position: relative;
             overflow: hidden;
         }
@@ -298,65 +282,70 @@ $total_pendapatan_bulan_ini = $pendapatan_bulan_ini['total'] ?: 0;
             left: 0;
             top: 0;
             bottom: 0;
-            width: 5px;
+            width: 4px;
+            border-radius: 4px 0 0 4px;
         }
-        .stat-card.border-left-primary::before { background: #4e73df; }
-        .stat-card.border-left-success::before { background: #1cc88a; }
-        .stat-card.border-left-info::before { background: #36b9cc; }
-        .stat-card.border-left-warning::before { background: #f6c23e; }
-        .stat-card.border-left-danger::before { background: #e74a3b; }
+        .stat-card.border-left-primary::before { background: #059669; }
+        .stat-card.border-left-success::before { background: #10b981; }
+        .stat-card.border-left-info::before { background: #0d9488; }
+        .stat-card.border-left-warning::before { background: #f59e0b; }
+        .stat-card.border-left-danger::before { background: #ef4444; }
 
         .stat-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 8px 25px rgba(0,0,0,0.15) !important;
+            transform: translateY(-2px);
+            box-shadow: 0 2px 4px rgba(15,23,42,.04), 0 18px 40px -24px rgba(15,23,42,.30) !important;
         }
         .stat-card .card-body {
-            padding: 0.9rem 1rem !important;
+            padding: 1rem 1.1rem 1rem 1.25rem !important;
             display: flex;
             align-items: center;
         }
         .stat-card .stat-icon:not(#x) {
-            font-size: 3.5rem !important;
-            opacity: 0.95;
-            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
-            color: #fff !important;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 52px;
+            height: 52px;
+            font-size: 1.55rem !important;
+            opacity: 1;
+            border-radius: 14px;
+            background: #ecfdf5;
+            color: #047857 !important;
+        }
+        .stat-card.border-left-success .stat-icon:not(#x) {
+            background: #ecfdf5;
+            color: #059669 !important;
+        }
+        .stat-card.border-left-info .stat-icon:not(#x) {
+            background: #f0fdfa;
+            color: #0f766e !important;
+        }
+        .stat-card.border-left-warning .stat-icon:not(#x),
+        .stat-card.border-left-danger .stat-icon:not(#x) {
+            background: #fff7ed;
+            color: #ea580c !important;
         }
         .stat-card .stat-label:not(#x) {
-            font-size: 0.7rem !important;
+            font-size: 0.66rem !important;
             font-weight: 700;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
-            opacity: 0.9;
-            margin-bottom: 0.2rem;
-            color: #fff !important;
+            letter-spacing: 0.07em;
+            opacity: 1;
+            margin-bottom: 0.3rem;
+            color: #71717a !important;
         }
         .stat-card .stat-value:not(#x) {
-            font-size: 1.4rem !important;
-            font-weight: 800;
+            font-size: 1.35rem !important;
+            font-weight: 700;
+            letter-spacing: -0.02em;
             margin-bottom: 0;
-            color: #fff !important;
+            color: #18181b !important;
         }
         .stat-card .stat-status:not(#x) {
-            font-size: 0.75rem !important;
+            font-size: 0.7rem !important;
             font-weight: 600;
-            opacity: 0.9;
-            color: #fff !important;
-        }
-
-        .stat-card.border-left-primary {
-            background: linear-gradient(135deg, #4e73df 0%, #224abe 100%);
-        }
-        .stat-card.border-left-success {
-            background: linear-gradient(135deg, #00b894 0%, #00856a 100%);
-        }
-        .stat-card.border-left-info {
-            background: linear-gradient(135deg, #6c5ce7 0%, #4834d4 100%);
-        }
-        .stat-card.border-left-warning {
-            background: linear-gradient(135deg, #f39c12 0%, #d35400 100%);
-        }
-        .stat-card.border-left-danger {
-            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            opacity: 1;
+            color: #71717a !important;
         }
 
         .stat-card.border-left-primary,
@@ -364,13 +353,18 @@ $total_pendapatan_bulan_ini = $pendapatan_bulan_ini['total'] ?: 0;
         .stat-card.border-left-info,
         .stat-card.border-left-warning,
         .stat-card.border-left-danger {
-            border-top: none !important;
-            border-right: none !important;
-            border-bottom: none !important;
-            border-left: none !important;
+            background: #ffffff !important;
         }
-        .stat-card :not(#x):not(#y):not(#z):not(#w):not(#v):not(#u):not(#t):not(#s) {
-            color: #fff !important;
+
+        .stat-card.border-left-primary,
+        .stat-card.border-left-success,
+        .stat-card.border-left-info,
+        .stat-card.border-left-warning,
+        .stat-card.border-left-danger {
+            border-top: 1px solid #e7e7ea !important;
+            border-right: 1px solid #e7e7ea !important;
+            border-bottom: 1px solid #e7e7ea !important;
+            border-left: 1px solid #e7e7ea !important;
         }
 
         /* Mobile: sembunyikan grafik, sisakan ringkasan pendapatan */
@@ -390,9 +384,7 @@ $total_pendapatan_bulan_ini = $pendapatan_bulan_ini['total'] ?: 0;
             }
         }
         </style>
-    </head>
-    <body>
-        <div class="container-fluid">
+    <div class="container-fluid">
             <!-- Statistik -->
             <div class="row mb-2">
                 <?php
@@ -614,9 +606,6 @@ $total_pendapatan_bulan_ini = $pendapatan_bulan_ini['total'] ?: 0;
             </div>
 
         </div>
-        <?php
-        include_once('../footer.php');
-        ?>
 
         <!-- Chart Scripts -->
         <script src="<?=base_url()?>/files/assets/libs/chartist/dist/chartist.min.js"></script>
@@ -659,7 +648,7 @@ $total_pendapatan_bulan_ini = $pendapatan_bulan_ini['total'] ?: 0;
                     ],
                     type: 'bar',
                     colors: {
-                        'Transaksi': '#4e73df'
+                        'Transaksi': '#047857'
                     },
                     labels: false
                 },
@@ -787,7 +776,7 @@ $total_pendapatan_bulan_ini = $pendapatan_bulan_ini['total'] ?: 0;
                     ],
                     type: 'area',
                     colors: {
-                        'Pendapatan': '#1cc88a'
+                        'Pendapatan': '#10b981'
                     },
                     labels: false
                 },
@@ -899,5 +888,4 @@ $total_pendapatan_bulan_ini = $pendapatan_bulan_ini['total'] ?: 0;
             }, 300);
         });
         </script>
-    </body>
-</html>
+        <?php include_once('../footer.php'); ?>

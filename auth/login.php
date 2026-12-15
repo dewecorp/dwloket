@@ -36,7 +36,7 @@ if (isset($_SESSION['level']) && !empty($_SESSION['level'])) {
 
         .auth-wrapper {
             height: 100vh;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            background: linear-gradient(135deg, #047857 0%, #065f46 50%, #f093fb 100%);
             position: relative;
             overflow: hidden;
             display: flex;
@@ -70,7 +70,7 @@ if (isset($_SESSION['level']) && !empty($_SESSION['level'])) {
         }
 
         .modal-bg-img {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #047857 0%, #065f46 100%);
             position: relative;
             display: flex;
             align-items: center;
@@ -140,7 +140,7 @@ if (isset($_SESSION['level']) && !empty($_SESSION['level'])) {
             font-weight: 700;
             color: #333;
             margin-bottom: 5px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #047857 0%, #065f46 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
@@ -174,14 +174,14 @@ if (isset($_SESSION['level']) && !empty($_SESSION['level'])) {
         }
 
         .form-control:focus {
-            border-color: #667eea;
+            border-color: #047857;
             background: white;
             box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
             outline: none;
         }
 
         .btn-login {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #047857 0%, #065f46 100%);
             border: none;
             border-radius: 10px;
             padding: 12px;
@@ -214,6 +214,7 @@ if (isset($_SESSION['level']) && !empty($_SESSION['level'])) {
             }
         }
     </style>
+    <link href="<?=base_url()?>/files/dist/css/modern-ui.css?v=<?=time()?>" rel="stylesheet">
 
 </head>
 
@@ -243,7 +244,7 @@ if (isset($_SESSION['level']) && !empty($_SESSION['level'])) {
                             <text x="320" y="90" font-family="Arial" font-size="20" fill="#333" text-anchor="middle" font-weight="bold">₿</text>
 
                             <!-- Payment Arrow -->
-                            <path d="M 250 200 L 280 200 L 275 190 M 280 200 L 275 210" stroke="#667eea" stroke-width="4" fill="none" stroke-linecap="round"/>
+                            <path d="M 250 200 L 280 200 L 275 190 M 280 200 L 275 210" stroke="#047857" stroke-width="4" fill="none" stroke-linecap="round"/>
 
                             <!-- Mobile Phone -->
                             <rect x="200" y="80" width="80" height="130" rx="12" fill="#333"/>
@@ -252,8 +253,8 @@ if (isset($_SESSION['level']) && !empty($_SESSION['level'])) {
 
                             <defs>
                                 <linearGradient id="gradient1" x1="0%" y1="0%" x2="100%" y2="0%">
-                                    <stop offset="0%" style="stop-color:#667eea;stop-opacity:1" />
-                                    <stop offset="100%" style="stop-color:#764ba2;stop-opacity:1" />
+                                    <stop offset="0%" style="stop-color:#047857;stop-opacity:1" />
+                                    <stop offset="100%" style="stop-color:#065f46;stop-opacity:1" />
                                 </linearGradient>
                             </defs>
                         </svg>

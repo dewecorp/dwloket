@@ -2739,7 +2739,7 @@ if ($table_exists) {
                                     display: block;
                                 }
                                 #modalEditMultiple select.form-control-sm option:checked {
-                                    background-color: #007bff;
+                                    background-color: #047857;
                                     color: #fff;
                                     font-weight: 600;
                                 }
@@ -3023,7 +3023,7 @@ if ($table_exists) {
                         ?>
                         <style>
                             #modalDetailProduk .modal-header {
-                                background: #764ba2;
+                                background: #065f46;
                                 color: #fff;
                                 border-bottom: none;
                             }
@@ -3125,7 +3125,7 @@ if ($table_exists) {
                                 border-color: rgba(28, 200, 138, 0.6);
                                 background: #f0fff4;
                             }
-                            .produk-card-modal.is-aktif { border-left-color: #1cc88a; }
+                            .produk-card-modal.is-aktif { border-left-color: #10b981; }
                             .produk-card-modal.is-nonaktif { border-left-color: #f6c23e; }
                             .produk-card-modal .card-body {
                                 padding: 14px 14px 12px;
@@ -3175,7 +3175,7 @@ if ($table_exists) {
                             .produk-card-modal .harga-produk {
                                 font-size: 1.25rem;
                                 font-weight: 900;
-                                color: #1cc88a;
+                                color: #10b981;
                                 letter-spacing: .2px;
                                 white-space: nowrap;
                                 overflow: hidden;
@@ -4013,7 +4013,7 @@ if ($table_exists) {
                 } else {
                     // Header summary dengan gradient modern
                     $total_processed = $success_count + $skip_count + $error_count;
-                $html_content .= '<div style="text-align: center; margin-bottom: 25px; padding: 25px 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 15px; box-shadow: 0 8px 25px rgba(102, 126, 234, 0.35); color: white; position: relative; overflow: hidden;">';
+                $html_content .= '<div style="text-align: center; margin-bottom: 25px; padding: 25px 20px; background: linear-gradient(135deg, #047857 0%, #065f46 100%); border-radius: 15px; box-shadow: 0 8px 25px rgba(102, 126, 234, 0.35); color: white; position: relative; overflow: hidden;">';
                 $html_content .= '<div style="position: absolute; top: -50px; right: -50px; width: 150px; height: 150px; background: rgba(255,255,255,0.1); border-radius: 50%;"></div>';
                 $html_content .= '<div style="position: absolute; bottom: -30px; left: -30px; width: 100px; height: 100px; background: rgba(255,255,255,0.08); border-radius: 50%;"></div>';
                 $html_content .= '<div style="position: relative; z-index: 1;">';
@@ -4108,8 +4108,8 @@ if ($table_exists) {
                     $message_clean = preg_replace('/❌ Gagal diimport:\s*\d+\s+produk/i', '', $message_clean);
                     $message_clean = trim(preg_replace('/\n+/', ' ', $message_clean));
                     if (!empty($message_clean)) {
-                        $html_content .= '<div style="margin-top: 20px; padding: 15px; background: linear-gradient(135deg, #f6f8fb 0%, #e9ecef 100%); border-radius: 10px; border-left: 4px solid #667eea;">';
-                        $html_content .= '<p style="margin: 0; color: #495057; font-size: 14px; line-height: 1.6; font-weight: 500;"><i class="fa fa-info-circle" style="margin-right: 8px; color: #667eea;"></i>' . htmlspecialchars($message_clean) . '</p>';
+                        $html_content .= '<div style="margin-top: 20px; padding: 15px; background: linear-gradient(135deg, #f6f8fb 0%, #e9ecef 100%); border-radius: 10px; border-left: 4px solid #047857;">';
+                        $html_content .= '<p style="margin: 0; color: #495057; font-size: 14px; line-height: 1.6; font-weight: 500;"><i class="fa fa-info-circle" style="margin-right: 8px; color: #047857;"></i>' . htmlspecialchars($message_clean) . '</p>';
                         $html_content .= '</div>';
                     }
                 }

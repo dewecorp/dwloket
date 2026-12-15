@@ -231,9 +231,9 @@ include_once('../header.php');
         color: #fff !important;
     }
 
-    .stat-card-bs--primary:not(#x) { background: linear-gradient(135deg, #4e73df 0%, #224abe 100%); }
+    .stat-card-bs--primary:not(#x) { background: linear-gradient(135deg, #047857 0%, #065f46 100%); }
     .stat-card-bs--success:not(#x) { background: linear-gradient(135deg, #00b894 0%, #00856a 100%); }
-    .stat-card-bs--info:not(#x) { background: linear-gradient(135deg, #6c5ce7 0%, #4834d4 100%); }
+    .stat-card-bs--info:not(#x) { background: linear-gradient(135deg, #0f766e 0%, #115e59 100%); }
     .stat-card-bs--warning:not(#x) { background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%); }
 
     /* Kategori & Produk Grid Styles */
@@ -390,11 +390,11 @@ include_once('../header.php');
                                 </div>
                                 <div class="form-group mb-3">
                                     <label>ID Pelanggan</label>
-                                    <div class="input-group">
+                                    <div class="input-group idpel-input-group">
                                         <input type="hidden" name="id_pelanggan" id="id_pelanggan">
                                         <input type="text" name="idpel" id="idpel" class="form-control" readonly required>
                                         <div class="input-group-append">
-                                            <button type="button" class="btn btn-info" data-target="#modalItem" data-toggle="modal"><i class="fa fa-search"></i></button>
+                                            <button type="button" class="btn btn-info" data-target="#modalItem" data-toggle="modal" aria-label="Cari pelanggan"><i class="fa fa-search"></i></button>
                                         </div>
                                     </div>
                                 </div>
