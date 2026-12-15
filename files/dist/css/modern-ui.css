@@ -815,6 +815,30 @@ body #main-wrapper .modal-footer {
 body #main-wrapper .detail-header {
     background: linear-gradient(135deg, #065f46 0%, #064e3b 100%) !important;
     border-radius: 16px 16px 0 0 !important;
+    color: #ffffff !important;
+}
+
+body #main-wrapper .detail-header h1,
+body #main-wrapper .detail-header h2,
+body #main-wrapper .detail-header h3,
+body #main-wrapper .detail-header h4,
+body #main-wrapper .detail-header h5,
+body #main-wrapper .detail-header h6,
+body #main-wrapper .detail-header small,
+body #main-wrapper .detail-header .status-badge,
+body #main-wrapper .detail-header .status-badge *,
+body #main-wrapper .detail-header i,
+body #main-wrapper .detail-header span {
+    color: #ffffff !important;
+}
+
+body #main-wrapper .detail-header small {
+    color: rgba(255, 255, 255, 0.78) !important;
+}
+
+body #main-wrapper .detail-header .status-badge {
+    background: rgba(255, 255, 255, 0.16) !important;
+    border: 1px solid rgba(255, 255, 255, 0.32) !important;
 }
 
 body #main-wrapper .detail-label i {
