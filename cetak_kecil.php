@@ -51,6 +51,7 @@ $harga = $data['harga'];
 $produk_display = !empty($data['produk']) ? $data['produk'] : (!empty($data['jenis_bayar']) ? $data['jenis_bayar'] : '-');
 $struk_actions = build_struk_actions($data, $produk_display);
 $struk_actions['shareUrl'] = base_url('cetak_kecil.php?id=' . rawurlencode((string) $data['id_transaksi']) . '&print=0');
+$ket_label = struk_ket_label($produk_display, (string) ($data['ket'] ?? ''));
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -223,7 +224,7 @@ $struk_actions['shareUrl'] = base_url('cetak_kecil.php?id=' . rawurlencode((stri
             </div>
             <?php if (!empty($data['ket'])): ?>
             <div class="data-row">
-                <span class="data-label">Keterangan</span>
+                <span class="data-label"><?=htmlspecialchars($ket_label, ENT_QUOTES, 'UTF-8')?></span>
                 <span class="data-separator">:</span>
                 <span class="data-value"><?=htmlspecialchars($data['ket']);?></span>
             </div>
@@ -247,7 +248,7 @@ $struk_actions['shareUrl'] = base_url('cetak_kecil.php?id=' . rawurlencode((stri
     <script>
         window.STRUK_ACTIONS = <?=struk_actions_json($struk_actions);?>;
     </script>
-    <script src="<?=htmlspecialchars(base_url('files/dist/js/struk-actions.js'), ENT_QUOTES, 'UTF-8');?>?v=20261215"></script>
+    <script src="<?=htmlspecialchars(base_url('files/dist/js/struk-actions.js'), ENT_QUOTES, 'UTF-8');?>?v=20261216"></script>
     <script>
         (function () {
             var forcePrint = <?=(isset($_GET['print']) && $_GET['print'] === '1') ? 'true' : 'false';?>;

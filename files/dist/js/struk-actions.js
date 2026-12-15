@@ -225,7 +225,7 @@
         lines = lines.concat(rowLines('Tanggal', cfg.tanggal || '-'));
         lines = lines.concat(rowLines('Nama', cfg.nama || '-'));
         lines = lines.concat(rowLines('Produk', cfg.produk || '-'));
-        if (cfg.ket) lines = lines.concat(rowLines('Keterangan', cfg.ket));
+        if (cfg.ket) lines = lines.concat(rowLines(cfg.ketLabel || 'Keterangan', cfg.ket));
         lines.push(repeat('-', width));
         lines = lines.concat(rowLines('TOTAL BAYAR', cfg.harga || 'Rp 0'));
         lines.push(repeat('-', width));

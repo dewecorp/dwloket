@@ -115,27 +115,40 @@ a:hover {
 }
 
 #main-wrapper .topbar .top-navbar {
-    min-height: 80px !important;
+    min-height: 60px !important;
 }
 
 #main-wrapper .topbar .navbar-header {
     box-shadow: none !important;
     border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
+    line-height: 60px !important;
 }
 
 #main-wrapper .topbar .navbar-collapse {
     border-bottom: 0 !important;
 }
 
+#main-wrapper .topbar .navbar-nav > .nav-item > .nav-link {
+    line-height: 60px !important;
+    padding: 0 12px !important;
+}
+
+#main-wrapper .topbar .nav-item.dropdown > .nav-link img.rounded-circle {
+    width: 38px !important;
+    height: 38px !important;
+}
+
 #main-wrapper .topbar .navbar-brand {
     display: inline-flex;
     align-items: center;
+    height: 60px !important;
+    padding: 0 20px !important;
 }
 
 #main-wrapper .topbar .navbar-brand img.dark-logo {
     filter: drop-shadow(0 1px 2px rgba(255, 255, 255, 0.85))
             drop-shadow(0 0 6px rgba(255, 255, 255, 0.35)) !important;
-    max-height: 44px;
+    max-height: 34px;
     width: auto;
 }
 
@@ -341,6 +354,11 @@ a:hover {
 /* ---------- Page layout ---------- */
 #main-wrapper .page-wrapper {
     background: var(--dwl-surface) !important;
+}
+
+#main-wrapper[data-header-position="fixed"] .page-wrapper,
+#main-wrapper[data-layout="vertical"][data-header-position="fixed"] .page-wrapper {
+    padding-top: 60px !important;
 }
 
 @media (min-width: 768px) {
@@ -972,6 +990,31 @@ body #main-wrapper .page-item.active .page-link {
 
 /* ---------- Mobile menu ---------- */
 @media (max-width: 767.98px) {
+    #main-wrapper .topbar .top-navbar {
+        min-height: 56px !important;
+    }
+
+    #main-wrapper .topbar .navbar-header {
+        line-height: 56px !important;
+    }
+
+    #main-wrapper .topbar .navbar-brand {
+        height: 56px !important;
+    }
+
+    #main-wrapper .topbar .navbar-nav > .nav-item > .nav-link {
+        line-height: 56px !important;
+    }
+
+    #main-wrapper[data-header-position="fixed"] .page-wrapper,
+    #main-wrapper[data-layout="vertical"][data-header-position="fixed"] .page-wrapper {
+        padding-top: 56px !important;
+    }
+
+    #main-wrapper .topbar .navbar-brand img.dark-logo {
+        max-height: 28px;
+    }
+
     .mobile-menu-section {
         background: #ffffff !important;
         border: 1px solid #e7e7ea !important;

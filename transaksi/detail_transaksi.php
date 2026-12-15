@@ -31,6 +31,7 @@ $status = ($data['status'] == 'Lunas') ? "Lunas" : "Belum Bayar";
 $tgl = $data['tgl'];
 $produk_display = !empty($data['produk']) ? $data['produk'] : (!empty($data['jenis_bayar']) ? $data['jenis_bayar'] : '-');
 $struk_actions = build_struk_actions($data, $produk_display);
+$ket_label = struk_ket_label($produk_display, (string) ($data['ket'] ?? ''));
 $struk_actions['toolbar'] = false;
 $struk_actions['printUrl'] = base_url('cetak_kecil.php?id=' . rawurlencode((string) $data['id_transaksi']) . '&print=0');
 $struk_actions['shareUrl'] = $struk_actions['printUrl'];
@@ -255,7 +256,7 @@ $struk_actions['shareUrl'] = $struk_actions['printUrl'];
                         </div>
                         <div class="detail-item">
                             <div class="detail-label">
-                                <i class="fa fa-info-circle"></i> Keterangan
+                                <i class="fa fa-info-circle"></i> <?=htmlspecialchars($ket_label, ENT_QUOTES, 'UTF-8')?>
                             </div>
                             <div class="detail-value">
                                 <div class="info-box">

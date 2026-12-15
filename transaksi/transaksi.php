@@ -422,8 +422,9 @@ include_once('../header.php');
                             </div>
                             <div class="col-12">
                                 <div class="form-group mb-3">
-                                    <label>Keterangan</label>
-                                    <input type="text" name="ket" id="ket" class="form-control">
+                                    <label for="ket" id="ketLabel">Keterangan</label>
+                                    <input type="text" name="ket" id="ket" class="form-control" placeholder="">
+                                    <small id="ketHelp" class="form-text text-muted d-none">Masukkan token/nomor PLN Pra Bayar.</small>
                                 </div>
                             </div>
                         </div>
@@ -729,12 +730,40 @@ jQuery(function($) {
         });
     }
 
+    function isPlnPrabayar(produk) {
+        var s = String(produk || '').toLowerCase();
+        if (s.indexOf('pasca') !== -1 || s.indexOf('taglist') !== -1) {
+            return false;
+        }
+        if (s.indexOf('pln') === -1) {
+            return false;
+        }
+        return s.indexOf('token') !== -1 || s.indexOf('prabayar') !== -1 || s.indexOf('prepaid') !== -1;
+    }
+
+    function setKetMode(produk, kode) {
+        var isToken = isPlnPrabayar(produk);
+        $('#ketLabel').text(isToken ? 'Token' : 'Keterangan');
+        $('#ketHelp').toggleClass('d-none', !isToken);
+        if (isToken) {
+            $('#ket')
+                .val('')
+                .attr('placeholder', 'Masukkan token PLN')
+                .attr('inputmode', 'numeric');
+        } else {
+            $('#ket')
+                .removeAttr('inputmode')
+                .attr('placeholder', '')
+                .val(kode ? kode + ' - ' + produk : '');
+        }
+    }
+
     $(document).on('click', '.produk-grid-item', function() {
         $('.produk-grid-item').removeClass('selected');
         $(this).addClass('selected');
         $('#harga').val(formatRupiah(String($(this).data('harga'))));
         $('#produk').val($(this).data('produk'));
-        $('#ket').val($(this).data('kode') + ' - ' + $(this).data('produk'));
+        setKetMode($(this).data('produk'), $(this).data('kode'));
     });
 
     // Auto-submit filter
@@ -869,6 +898,7 @@ function resetForm() {
     $('#formTambahTransaksi')[0].reset();
     $('#produk-accordion-container').hide();
     $('.kategori-card').removeClass('selected');
+    setKetMode('', '');
 }
 </script>
 
