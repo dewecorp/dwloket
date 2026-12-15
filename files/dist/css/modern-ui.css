@@ -862,49 +862,66 @@ body #main-wrapper .action-buttons {
     border-top: 1px solid #efeff1 !important;
 }
 
-/* Dasbor: kartu statistik lama ikut dirapikan */
+/* Dasbor & transaksi: kartu statistik berwarna */
 body #main-wrapper .stat-card-bs {
-    border: 1px solid #e7e7ea !important;
-    border-radius: var(--dwl-radius) !important;
-    background: #ffffff !important;
-    box-shadow: var(--dwl-shadow-sm) !important;
+    border: 0 !important;
+    border-radius: 16px !important;
+    background: linear-gradient(135deg, #059669 0%, #047857 100%) !important;
+    box-shadow: 0 14px 30px -22px rgba(6, 95, 70, 0.85) !important;
     min-height: 108px;
+    position: relative;
+    overflow: hidden;
+    color: #ffffff !important;
 }
 
-body #main-wrapper .stat-card-bs--primary { border-left: 4px solid #059669 !important; }
-body #main-wrapper .stat-card-bs--success { border-left: 4px solid #10b981 !important; }
-body #main-wrapper .stat-card-bs--info    { border-left: 4px solid #0f766e !important; }
-body #main-wrapper .stat-card-bs--warning { border-left: 4px solid #f59e0b !important; }
+body #main-wrapper .stat-card-bs::after {
+    content: '';
+    position: absolute;
+    right: -26px;
+    bottom: -34px;
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.12);
+    pointer-events: none;
+}
+
+body #main-wrapper .stat-card-bs--primary { background: linear-gradient(135deg, #059669 0%, #047857 100%) !important; }
+body #main-wrapper .stat-card-bs--success { background: linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%) !important; }
+body #main-wrapper .stat-card-bs--info    { background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%) !important; }
+body #main-wrapper .stat-card-bs--warning { background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%) !important; }
 
 body #main-wrapper .stat-card-bs .stat-card-bs__label {
-    color: #71717a !important;
+    color: rgba(255, 255, 255, 0.85) !important;
     font-size: 0.66rem !important;
     font-weight: 700 !important;
     letter-spacing: 0.08em !important;
 }
 
 body #main-wrapper .stat-card-bs .stat-card-bs__value {
-    color: var(--dwl-text) !important;
+    color: #ffffff !important;
     font-size: 1.35rem !important;
     font-weight: 700 !important;
     letter-spacing: -0.02em;
 }
 
 body #main-wrapper .stat-card-bs .stat-card-bs__sub {
-    color: #71717a !important;
+    color: rgba(255, 255, 255, 0.82) !important;
     font-size: 0.7rem !important;
 }
 
 body #main-wrapper .stat-card-bs .stat-card-bs__icon i {
-    color: #d4d4d8 !important;
-    opacity: 0.6 !important;
+    color: rgba(255, 255, 255, 0.55) !important;
+    opacity: 1 !important;
     font-size: 3.2rem !important;
 }
 
-body #main-wrapper .stat-card-bs--primary .stat-card-bs__icon i { color: #6ee7b7 !important; }
-body #main-wrapper .stat-card-bs--success .stat-card-bs__icon i { color: #6ee7b7 !important; }
-body #main-wrapper .stat-card-bs--info .stat-card-bs__icon i    { color: #a5b4fc !important; }
-body #main-wrapper .stat-card-bs--warning .stat-card-bs__icon i { color: #fcd34d !important; }
+body #main-wrapper .stat-card-bs--primary .stat-card-bs__icon i,
+body #main-wrapper .stat-card-bs--success .stat-card-bs__icon i,
+body #main-wrapper .stat-card-bs--info .stat-card-bs__icon i,
+body #main-wrapper .stat-card-bs--warning .stat-card-bs__icon i {
+    color: rgba(255, 255, 255, 0.55) !important;
+}
 
 /* ---------- Utility ---------- */
 body #main-wrapper .text-muted {

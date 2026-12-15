@@ -269,61 +269,55 @@ $total_pendapatan_bulan_ini = $pendapatan_bulan_ini['total'] ?: 0;
 
         .stat-card {
             transition: transform .2s, box-shadow .2s;
-            border: 1px solid #e7e7ea !important;
-            border-radius: 14px !important;
-            background: #ffffff !important;
-            box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 10px 30px -24px rgba(15,23,42,.25) !important;
+            border: 0 !important;
+            border-radius: 16px !important;
+            background: linear-gradient(135deg, #059669 0%, #047857 100%) !important;
+            color: #ffffff !important;
+            box-shadow: 0 14px 28px -20px rgba(6, 95, 70, 0.75) !important;
             position: relative;
             overflow: hidden;
         }
-        .stat-card::before {
+        .stat-card::after {
             content: '';
             position: absolute;
-            left: 0;
-            top: 0;
-            bottom: 0;
-            width: 4px;
-            border-radius: 4px 0 0 4px;
+            right: -28px;
+            bottom: -34px;
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.12);
+            pointer-events: none;
         }
-        .stat-card.border-left-primary::before { background: #059669; }
-        .stat-card.border-left-success::before { background: #10b981; }
-        .stat-card.border-left-info::before { background: #0d9488; }
-        .stat-card.border-left-warning::before { background: #f59e0b; }
-        .stat-card.border-left-danger::before { background: #ef4444; }
+        .stat-card.border-left-primary { background: linear-gradient(135deg, #059669 0%, #047857 100%) !important; }
+        .stat-card.border-left-success { background: linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%) !important; }
+        .stat-card.border-left-info { background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%) !important; }
+
+        .stat-card.stat-card-saldo { background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%) !important; }
+        .stat-card.stat-card-saldo.border-left-warning { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important; }
+        .stat-card.stat-card-saldo.border-left-danger { background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%) !important; }
 
         .stat-card:hover {
             transform: translateY(-2px);
-            box-shadow: 0 2px 4px rgba(15,23,42,.04), 0 18px 40px -24px rgba(15,23,42,.30) !important;
+            box-shadow: 0 20px 34px -20px rgba(15, 23, 42, 0.75) !important;
         }
         .stat-card .card-body {
-            padding: 1rem 1.1rem 1rem 1.25rem !important;
+            padding: 1rem 1.1rem !important;
             display: flex;
             align-items: center;
+            position: relative;
+            z-index: 1;
         }
         .stat-card .stat-icon:not(#x) {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            width: 52px;
-            height: 52px;
-            font-size: 1.55rem !important;
+            width: 48px;
+            height: 48px;
+            font-size: 1.35rem !important;
             opacity: 1;
-            border-radius: 14px;
-            background: #ecfdf5;
-            color: #047857 !important;
-        }
-        .stat-card.border-left-success .stat-icon:not(#x) {
-            background: #ecfdf5;
-            color: #059669 !important;
-        }
-        .stat-card.border-left-info .stat-icon:not(#x) {
-            background: #f0fdfa;
-            color: #0f766e !important;
-        }
-        .stat-card.border-left-warning .stat-icon:not(#x),
-        .stat-card.border-left-danger .stat-icon:not(#x) {
-            background: #fff7ed;
-            color: #ea580c !important;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.18);
+            color: #ffffff !important;
         }
         .stat-card .stat-label:not(#x) {
             font-size: 0.66rem !important;
@@ -332,39 +326,23 @@ $total_pendapatan_bulan_ini = $pendapatan_bulan_ini['total'] ?: 0;
             letter-spacing: 0.07em;
             opacity: 1;
             margin-bottom: 0.3rem;
-            color: #71717a !important;
+            color: rgba(255, 255, 255, 0.85) !important;
         }
         .stat-card .stat-value:not(#x) {
             font-size: 1.35rem !important;
             font-weight: 700;
             letter-spacing: -0.02em;
             margin-bottom: 0;
-            color: #18181b !important;
+            color: #ffffff !important;
         }
         .stat-card .stat-status:not(#x) {
             font-size: 0.7rem !important;
             font-weight: 600;
             opacity: 1;
-            color: #71717a !important;
+            color: rgba(255, 255, 255, 0.85) !important;
         }
-
-        .stat-card.border-left-primary,
-        .stat-card.border-left-success,
-        .stat-card.border-left-info,
-        .stat-card.border-left-warning,
-        .stat-card.border-left-danger {
-            background: #ffffff !important;
-        }
-
-        .stat-card.border-left-primary,
-        .stat-card.border-left-success,
-        .stat-card.border-left-info,
-        .stat-card.border-left-warning,
-        .stat-card.border-left-danger {
-            border-top: 1px solid #e7e7ea !important;
-            border-right: 1px solid #e7e7ea !important;
-            border-bottom: 1px solid #e7e7ea !important;
-            border-left: 1px solid #e7e7ea !important;
+        .stat-card .stat-status i {
+            color: #ffffff !important;
         }
 
         /* Mobile: sembunyikan grafik, sisakan ringkasan pendapatan */
@@ -442,7 +420,7 @@ $total_pendapatan_bulan_ini = $pendapatan_bulan_ini['total'] ?: 0;
                 </div>
 
                 <div class="col-6 col-md-3 mb-3">
-                    <div class="card border-left-<?=$saldo_border_class?> shadow stat-card h-100">
+                    <div class="card border-left-<?=$saldo_border_class?> shadow stat-card stat-card-saldo h-100">
                         <div class="card-body">
                             <div class="row no-gutters align-items-center justify-content-between w-100">
                                 <div class="col mr-2">
