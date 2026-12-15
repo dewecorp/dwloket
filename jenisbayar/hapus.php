@@ -17,16 +17,14 @@ if (empty($id) || !is_numeric($id)) {
 $delete_sql = false;
 $jenis_bayar = '';
 
-$stmt = $koneksi->prepare("SELECT jenis_bayar FROM tb_jenisbayar WHERE id_bayar = ? LIMIT 1");
+$stmt = $koneksi->prepare("SELECT * FROM tb_jenisbayar WHERE id_bayar = ?");
 $stmt->bind_param("i", $id);
 $stmt->execute();
-$jb_nama = null;
-$stmt->bind_result($jb_nama);
-$has_jb = $stmt->fetch();
-$stmt->close();
+$sql = $stmt->get_result();
 
-if ($has_jb) {
-    $jenis_bayar = !empty($jb_nama) ? $jb_nama : 'ID: ' . $id;
+if ($sql && $sql->num_rows > 0) {
+    $data = $sql->fetch_assoc();
+    $jenis_bayar = isset($data['jenis_bayar']) ? $data['jenis_bayar'] : 'ID: ' . $id;
 
     // Hapus data
     $stmt_del = $koneksi->prepare("DELETE FROM tb_jenisbayar WHERE id_bayar = ?");

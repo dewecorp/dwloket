@@ -367,22 +367,14 @@ if (isset($_POST['login'])) {
 	}
 
 	// Gunakan prepared statement untuk mencegah SQL Injection
-	// Ambil user berdasarkan username saja (bind_result agar kompatibel tanpa mysqlnd)
-	$stmt = $koneksi->prepare("SELECT id_user, username, password, nama, level FROM tb_user WHERE username = ? LIMIT 1");
+	// Ambil user berdasarkan username saja
+	$stmt = $koneksi->prepare("SELECT * FROM tb_user WHERE username = ?");
 	$stmt->bind_param("s", $username);
 	$stmt->execute();
-	$u_id = $u_uname = $u_pass = $u_nama = $u_level = null;
-	$stmt->bind_result($u_id, $u_uname, $u_pass, $u_nama, $u_level);
-	$user_found = $stmt->fetch() ? 1 : 0;
+	$result = $stmt->get_result();
+	$data = $result->fetch_array();
+	$user_found = $result->num_rows;
 	$stmt->close();
-
-	$data = [
-		'id_user'  => $u_id,
-		'username' => $u_uname,
-		'password' => $u_pass,
-		'nama'     => $u_nama,
-		'level'    => $u_level,
-	];
 
 	$login_success = false;
 	if ($user_found >= 1) {

@@ -24,19 +24,11 @@ $id = isset($_SESSION['id_user']) ? (int)$_SESSION['id_user'] : 0;
 $tampil = null;
 
 if ($id > 0) {
-	$stmt = $koneksi->prepare("SELECT id_user, nama, foto, level FROM tb_user WHERE id_user = ? LIMIT 1");
+	$stmt = $koneksi->prepare("SELECT * FROM tb_user WHERE id_user = ?");
 	$stmt->bind_param("i", $id);
 	$stmt->execute();
-	$t_id = $t_nama = $t_foto = $t_level = null;
-	$stmt->bind_result($t_id, $t_nama, $t_foto, $t_level);
-	if ($stmt->fetch()) {
-		$tampil = [
-			'id_user' => $t_id,
-			'nama'    => $t_nama,
-			'foto'    => $t_foto,
-			'level'   => $t_level,
-		];
-	}
+	$result = $stmt->get_result();
+	$tampil = $result->fetch_assoc();
 	$stmt->close();
 
 	// Jika user tidak ditemukan atau data tidak valid, redirect ke login

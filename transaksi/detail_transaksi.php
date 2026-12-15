@@ -2,11 +2,38 @@
 $page_title = 'Detail Transaksi';
 include_once('../header.php');
 include_once('../config/config.php');
-$id = @$_GET['id'];
-$sql = $koneksi->query("SELECT * FROM transaksi JOIN tb_jenisbayar ON transaksi.id_bayar = tb_jenisbayar.id_bayar WHERE id_transaksi ='$id'");
-$data = $sql->fetch_assoc();
-$status = ($data['status'] == 'Lunas')? "Lunas" : "Belum Bayar";
+require_once __DIR__ . '/../libs/struk_actions.php';
+
+$id = isset($_GET['id']) ? trim((string) $_GET['id']) : '';
+$data = null;
+
+if ($id !== '') {
+    $stmt = $koneksi->prepare("SELECT transaksi.*, tb_jenisbayar.jenis_bayar
+        FROM transaksi
+        JOIN tb_jenisbayar ON transaksi.id_bayar = tb_jenisbayar.id_bayar
+        WHERE transaksi.id_transaksi = ? LIMIT 1");
+    if ($stmt) {
+        $stmt->bind_param('s', $id);
+        $stmt->execute();
+        $result = $stmt->get_result();
+        $data = $result ? $result->fetch_assoc() : null;
+        $stmt->close();
+    }
+}
+
+if (!$data) {
+    echo '<div class="container-fluid py-5"><div class="alert alert-danger"><i class="fa fa-exclamation-circle"></i> Transaksi tidak ditemukan. <a href="' . htmlspecialchars(base_url('transaksi/transaksi.php')) . '">Kembali ke daftar transaksi</a></div></div>';
+    include_once('../footer.php');
+    exit;
+}
+
+$status = ($data['status'] == 'Lunas') ? "Lunas" : "Belum Bayar";
 $tgl = $data['tgl'];
+$produk_display = !empty($data['produk']) ? $data['produk'] : (!empty($data['jenis_bayar']) ? $data['jenis_bayar'] : '-');
+$struk_actions = build_struk_actions($data, $produk_display);
+$struk_actions['toolbar'] = false;
+$struk_actions['printUrl'] = base_url('cetak_kecil.php?id=' . rawurlencode((string) $data['id_transaksi']) . '&print=0');
+$struk_actions['shareUrl'] = $struk_actions['printUrl'];
 ?>
 
 <!DOCTYPE html>
@@ -254,6 +281,29 @@ $tgl = $data['tgl'];
                                 <i class="fa fa-arrow-left"></i> Kembali
                             </a>
                         </div>
+
+                        <div class="d-md-none mt-3 pt-3 border-top">
+                            <div class="alert alert-primary py-2 px-3 mb-2">
+                                <i class="fa fa-mobile"></i> <strong>Mode Mobile</strong><br>
+                                <small>Cetak struk ke printer Bluetooth atau bagikan struk ke sosial media.</small>
+                            </div>
+                            <div class="d-flex flex-wrap" style="gap: 8px;">
+                                <button type="button" class="btn btn-primary" data-struk-action="bluetooth">
+                                    <i class="fa fa-bluetooth-b"></i> Bluetooth
+                                </button>
+                                <button type="button" class="btn btn-success" data-struk-action="share">
+                                    <i class="fa fa-share-alt"></i> Bagikan
+                                </button>
+                                <button type="button" class="btn" style="background:#6f42c1;color:#fff;" data-struk-action="social">
+                                    <i class="fa fa-share-square"></i> Sosmed
+                                </button>
+                                <button type="button" class="btn btn-dark" data-struk-action="print">
+                                    <i class="fa fa-print"></i> Cetak Struk
+                                </button>
+                            </div>
+                            <small class="text-muted d-block mt-2" data-struk-status>Pilih aksi struk.</small>
+                            <small class="text-muted d-block">Bluetooth: Chrome Android + HTTPS, printer BLE/ESC-POS.</small>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -410,6 +460,11 @@ $tgl = $data['tgl'];
             $('[data-toggle="tooltip"]').tooltip();
         });
     </script>
+
+    <script>
+        window.STRUK_ACTIONS = <?=struk_actions_json($struk_actions);?>;
+    </script>
+    <script src="<?=htmlspecialchars(base_url('files/dist/js/struk-actions.js'), ENT_QUOTES, 'UTF-8');?>?v=20261215"></script>
 
     <?php
     include_once('../footer.php');

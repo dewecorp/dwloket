@@ -129,16 +129,14 @@ function isAccountLocked(mysqli $koneksi, string $username): bool {
 
     $stmt->bind_param("s", $username);
     $stmt->execute();
-    $failed_attempts = null;
-    $locked_until    = null;
-    $stmt->bind_result($failed_attempts, $locked_until);
-    $fetched = $stmt->fetch();
+    $result = $stmt->get_result();
+    $user   = $result->fetch_assoc();
     $stmt->close();
 
-    if (!$fetched) return false;
+    if (!$user) return false;
 
-    if (!empty($locked_until)) {
-        if (strtotime($locked_until) > time()) {
+    if (!empty($user['locked_until'])) {
+        if (strtotime($user['locked_until']) > time()) {
             return true; // masih terkunci
         }
         // Masa kunci sudah habis — reset otomatis
@@ -161,14 +159,13 @@ function recordFailedLogin(mysqli $koneksi, string $username, int $maxAttempts =
 
     $stmt->bind_param("s", $username);
     $stmt->execute();
-    $failed_attempts_cur = null;
-    $stmt->bind_result($failed_attempts_cur);
-    $fetched = $stmt->fetch();
+    $result   = $stmt->get_result();
+    $user     = $result->fetch_assoc();
     $stmt->close();
 
-    if (!$fetched) return;
+    if (!$user) return;
 
-    $newAttempts = (int)$failed_attempts_cur + 1;
+    $newAttempts = (int)$user['failed_attempts'] + 1;
 
     if ($newAttempts >= $maxAttempts) {
         // Kunci akun
@@ -219,13 +216,12 @@ function getAccountLockRemaining(mysqli $koneksi, string $username): int {
 
     $stmt->bind_param("s", $username);
     $stmt->execute();
-    $locked_until = null;
-    $stmt->bind_result($locked_until);
-    $fetched = $stmt->fetch();
+    $result = $stmt->get_result();
+    $user   = $result->fetch_assoc();
     $stmt->close();
 
-    if (!$fetched || empty($locked_until)) return 0;
+    if (!$user || empty($user['locked_until'])) return 0;
 
-    $remaining = strtotime($locked_until) - time();
+    $remaining = strtotime($user['locked_until']) - time();
     return $remaining > 0 ? (int) ceil($remaining / 60) : 0;
 }

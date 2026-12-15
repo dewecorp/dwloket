@@ -533,6 +533,7 @@ include_once('../header.php');
                                     <td>
                                         <a href="detail_transaksi.php?id=<?=$data['id_transaksi']?>" class="btn btn-sm btn-info" title="Detail"><i class="fa fa-eye" style="color:#fff!important"></i></a>
                                         <a href="edit.php?id=<?=$data['id_transaksi']?>" class="btn btn-sm btn-success" title="Edit"><i class="fa fa-edit" style="color:#fff!important"></i></a>
+                                        <a href="../cetak_kecil.php?id=<?=$data['id_transaksi']?>&amp;print=0" target="_blank" rel="noopener" class="btn btn-sm btn-warning" title="Cetak / Bagikan Struk"><i class="fa fa-print" style="color:#fff!important"></i></a>
                                         <button type="button" class="btn btn-sm btn-danger btn-hapus-single" data-id="<?=$data['id_transaksi']?>" title="Hapus"><i class="fa fa-trash" style="color:#fff!important"></i></button>
                                     </td>
                                 </tr>
