@@ -239,15 +239,37 @@ $today_stats = $today_query->fetch_assoc();
 $month_query = $koneksi->query("SELECT COUNT(*) as total, SUM(CAST(harga AS UNSIGNED)) as nominal FROM transaksi WHERE MONTH(tgl) = MONTH(CURDATE()) AND YEAR(tgl) = YEAR(CURDATE())");
 $month_stats = $month_query->fetch_assoc();
 
-// Keuntungan (harga jual - modal/zapup_price)
-$profit_query = $koneksi->query("SELECT 
-    SUM(CAST(harga AS DECIMAL(15,2)) - COALESCE(harga_modal, zapup_price, CAST(harga AS DECIMAL(15,2)))) as profit,
-    SUM(COALESCE(harga_modal, zapup_price, 0)) as modal
-    FROM transaksi
-    WHERE status='Lunas' AND (zapup_status IS NULL OR zapup_status='' OR zapup_status='success')");
-$profit_stats = $profit_query ? $profit_query->fetch_assoc() : ['profit'=>0,'modal'=>0];
-$total_profit = (float)($profit_stats['profit'] ?? 0);
-$total_modal = (float)($profit_stats['modal'] ?? 0);
+// Keuntungan (harga jual - modal/zapup_price) - aman jika kolom ZapUp belum ada
+$total_profit = 0;
+$total_modal = 0;
+$has_modal_col = false;
+$has_zprice_col = false;
+$has_zstatus_col = false;
+$cek = $koneksi->query("SHOW COLUMNS FROM transaksi LIKE 'harga_modal'");
+$has_modal_col = $cek && $cek->num_rows > 0;
+$cek = $koneksi->query("SHOW COLUMNS FROM transaksi LIKE 'zapup_price'");
+$has_zprice_col = $cek && $cek->num_rows > 0;
+$cek = $koneksi->query("SHOW COLUMNS FROM transaksi LIKE 'zapup_status'");
+$has_zstatus_col = $cek && $cek->num_rows > 0;
+
+$modal_expr = $has_modal_col ? 'harga_modal' : ($has_zprice_col ? 'zapup_price' : 'NULL');
+$price_expr = $has_zprice_col ? 'zapup_price' : 'NULL';
+$profit_expr = ($has_modal_col || $has_zprice_col)
+    ? "SUM(CAST(harga AS DECIMAL(15,2)) - COALESCE($modal_expr, $price_expr, CAST(harga AS DECIMAL(15,2))))"
+    : "0";
+$modal_sum_expr = ($has_modal_col || $has_zprice_col)
+    ? "SUM(COALESCE($modal_expr, $price_expr, 0))"
+    : "0";
+$where_profit = "status='Lunas'";
+if ($has_zstatus_col) {
+    $where_profit .= " AND (zapup_status IS NULL OR zapup_status='' OR zapup_status='success')";
+}
+$profit_query = $koneksi->query("SELECT $profit_expr as profit, $modal_sum_expr as modal FROM transaksi WHERE $where_profit");
+if ($profit_query) {
+    $profit_stats = $profit_query->fetch_assoc();
+    $total_profit = (float)($profit_stats['profit'] ?? 0);
+    $total_modal = (float)($profit_stats['modal'] ?? 0);
+}
 
 // Saldo: ambil dari ZapUp bila dikonfigurasi
 $saldo_source = 'Lokal';

@@ -193,7 +193,12 @@ function zapup_verify_callback_signature($raw_body, $signature_header, $secret) 
 }
 
 function zapup_generate_ref_id($prefix = 'DW') {
-    return $prefix . '-' . date('YmdHis') . '-' . strtoupper(substr(bin2hex(random_bytes(3)), 0, 6));
+    try {
+        $rand = strtoupper(substr(bin2hex(random_bytes(3)), 0, 6));
+    } catch (Exception $e) {
+        $rand = strtoupper(substr(md5(uniqid((string)mt_rand(), true)), 0, 6));
+    }
+    return $prefix . '-' . date('YmdHis') . '-' . $rand;
 }
 
 function zapup_map_status($zapup_status) {

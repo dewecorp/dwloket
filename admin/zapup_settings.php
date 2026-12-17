@@ -9,7 +9,7 @@ require_once '../libs/zapup_helper.php';
 $errors = [];
 $success = '';
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['simpan_zapup'])) {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_POST['simpan_zapup']) || isset($_POST['test_koneksi']))) {
     $base_url = trim((string)($_POST['zapup_base_url'] ?? ''));
     $api_key = trim((string)($_POST['zapup_api_key'] ?? ''));
     $callback_secret = trim((string)($_POST['zapup_callback_secret'] ?? ''));
@@ -25,17 +25,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['simpan_zapup'])) {
         zapup_set_setting($koneksi, 'zapup_base_url', rtrim($base_url, '/'));
         zapup_set_setting($koneksi, 'zapup_api_key', $api_key);
         zapup_set_setting($koneksi, 'zapup_callback_secret', $callback_secret);
-        $success = 'Pengaturan ZapUp berhasil disimpan.';
+        if (isset($_POST['simpan_zapup'])) {
+            $success = 'Pengaturan ZapUp berhasil disimpan.';
+        }
     }
 }
 
-if (isset($_POST['test_koneksi'])) {
+if (isset($_POST['test_koneksi']) && empty($errors)) {
     $res = zapup_get_balance($koneksi);
     if ($res['success']) {
         $saldo = $res['data']['balance'] ?? 0;
         $success = 'Koneksi ZapUp berhasil. Saldo: Rp ' . number_format((float)$saldo, 0, ',', '.');
     } else {
-        $errors[] = 'Tes koneksi gagal: ' . ($res['error'] ?? 'Unknown error');
+        $detail = $res['error'] ?? 'Unknown error';
+        $http = isset($res['http_code']) ? ' (HTTP ' . $res['http_code'] . ')' : '';
+        $errors[] = 'Tes koneksi gagal' . $http . ': ' . $detail;
     }
 }
 

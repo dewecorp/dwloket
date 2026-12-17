@@ -29,15 +29,34 @@ if (function_exists('zapup_is_configured') && zapup_is_configured($koneksi)) {
     }
 }
 
-// Keuntungan
-$profit_query = $koneksi->query("SELECT 
-    SUM(CAST(harga AS DECIMAL(15,2)) - COALESCE(harga_modal, zapup_price, CAST(harga AS DECIMAL(15,2)))) as profit,
-    SUM(COALESCE(harga_modal, zapup_price, 0)) as modal
-    FROM transaksi
-    WHERE status='Lunas' AND (zapup_status IS NULL OR zapup_status='' OR zapup_status='success')");
-$profit_stats = $profit_query ? $profit_query->fetch_assoc() : ['profit'=>0,'modal'=>0];
-$total_profit = (float)($profit_stats['profit'] ?? 0);
-$total_modal = (float)($profit_stats['modal'] ?? 0);
+// Keuntungan (aman jika kolom ZapUp belum ada di DB)
+$total_profit = 0;
+$total_modal = 0;
+$cek = $koneksi->query("SHOW COLUMNS FROM transaksi LIKE 'harga_modal'");
+$has_modal_col = $cek && $cek->num_rows > 0;
+$cek = $koneksi->query("SHOW COLUMNS FROM transaksi LIKE 'zapup_price'");
+$has_zprice_col = $cek && $cek->num_rows > 0;
+$cek = $koneksi->query("SHOW COLUMNS FROM transaksi LIKE 'zapup_status'");
+$has_zstatus_col = $cek && $cek->num_rows > 0;
+
+$modal_expr = $has_modal_col ? 'harga_modal' : ($has_zprice_col ? 'zapup_price' : 'NULL');
+$price_expr = $has_zprice_col ? 'zapup_price' : 'NULL';
+$profit_expr = ($has_modal_col || $has_zprice_col)
+    ? "SUM(CAST(harga AS DECIMAL(15,2)) - COALESCE($modal_expr, $price_expr, CAST(harga AS DECIMAL(15,2))))"
+    : "0";
+$modal_sum_expr = ($has_modal_col || $has_zprice_col)
+    ? "SUM(COALESCE($modal_expr, $price_expr, 0))"
+    : "0";
+$where_profit = "status='Lunas'";
+if ($has_zstatus_col) {
+    $where_profit .= " AND (zapup_status IS NULL OR zapup_status='' OR zapup_status='success')";
+}
+$profit_query = $koneksi->query("SELECT $profit_expr as profit, $modal_sum_expr as modal FROM transaksi WHERE $where_profit");
+if ($profit_query) {
+    $profit_stats = $profit_query->fetch_assoc();
+    $total_profit = (float)($profit_stats['profit'] ?? 0);
+    $total_modal = (float)($profit_stats['modal'] ?? 0);
+}
 
 // Data untuk grafik transaksi per bulan (12 bulan terakhir / 1 tahun)
 $bulan_ina = ['', 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];

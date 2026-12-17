@@ -57,7 +57,10 @@ function zapup_produk_cache($koneksi, $force = false) {
     }
 
     usort($cache, function($a, $b) {
-        return [$a['kategori'], $a['kode'], $a['produk']] <=> [$b['kategori'], $b['kode'], $b['produk']];
+        $ka = $a['kategori'].'|'.$a['kode'].'|'.$a['produk'];
+        $kb = $b['kategori'].'|'.$b['kode'].'|'.$b['produk'];
+        if ($ka == $kb) return 0;
+        return ($ka < $kb) ? -1 : 1;
     });
 
     return $cache;
