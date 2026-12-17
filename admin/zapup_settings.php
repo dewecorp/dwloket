@@ -15,7 +15,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_POST['simpan_zapup']) || i
     $callback_secret = trim((string)($_POST['zapup_callback_secret'] ?? ''));
 
     if ($base_url === '') {
-        $base_url = 'https://api.zapup.id/api/open-api/v1/h2h';
+        $base_url = 'https://api.zapup.id/api/v1/h2h';
     }
     if (!preg_match('#^https?://#i', $base_url)) {
         $errors[] = 'Base URL harus diawali http:// atau https://';
@@ -78,8 +78,8 @@ $callback_url = base_url('api/zapup_callback.php');
                     <form method="POST" action="">
                         <div class="form-group">
                             <label>Base URL ZapUp</label>
-                            <input type="text" name="zapup_base_url" class="form-control" value="<?=htmlspecialchars($cfg['base_url'])?>" placeholder="https://api.zapup.id/api/open-api/v1/h2h" required>
-                            <small class="text-muted">Default: <code>https://api.zapup.id/api/open-api/v1/h2h</code></small>
+                            <input type="text" name="zapup_base_url" class="form-control" value="<?=htmlspecialchars($cfg['base_url'])?>" placeholder="https://api.zapup.id/api/v1/h2h" required>
+                            <small class="text-muted">Default: <code>https://api.zapup.id/api/v1/h2h</code></small>
                         </div>
                         <div class="form-group">
                             <label>API Key</label>

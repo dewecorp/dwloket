@@ -44,7 +44,7 @@ function zapup_set_setting($koneksi, $key, $value) {
 }
 
 function zapup_get_config($koneksi) {
-    $base = trim((string)zapup_get_setting($koneksi, 'zapup_base_url', 'https://api.zapup.id/api/open-api/v1/h2h'));
+    $base = trim((string)zapup_get_setting($koneksi, 'zapup_base_url', 'https://api.zapup.id/api/v1/h2h'));
     $base = rtrim($base, '/');
     return [
         'base_url' => $base,
