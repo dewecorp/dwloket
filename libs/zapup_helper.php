@@ -31,20 +31,85 @@ function zapup_get_setting($koneksi, $key, $default = '') {
     return ($val === null || $val === '') ? $default : $val;
 }
 
+function zapup_last_error($msg = null) {
+    static $last = '';
+    if ($msg !== null) $last = (string)$msg;
+    return $last;
+}
+
 function zapup_set_setting($koneksi, $key, $value) {
-    if (!$koneksi) return false;
+    if (!$koneksi) {
+        zapup_last_error('Koneksi database tidak tersedia.');
+        return false;
+    }
     zapup_ensure_settings_table($koneksi);
-    $stmt = $koneksi->prepare("INSERT INTO tb_settings (setting_key, setting_value) VALUES (?, ?)
-        ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)");
-    if (!$stmt) return false;
-    $stmt->bind_param('ss', $key, $value);
-    $ok = $stmt->execute();
+    $value = (string)$value;
+
+    // 1) Coba UPDATE dulu (aman walau unique key tidak ada / ada baris ganda)
+    $stmt = $koneksi->prepare("UPDATE tb_settings SET setting_value = ?, updated_at = CURRENT_TIMESTAMP WHERE setting_key = ?");
+    if (!$stmt) {
+        zapup_last_error('Prepare UPDATE gagal: ' . $koneksi->error);
+        return false;
+    }
+    $stmt->bind_param('ss', $value, $key);
+    if (!$stmt->execute()) {
+        zapup_last_error('UPDATE gagal: ' . $stmt->error);
+        $stmt->close();
+        return false;
+    }
     $stmt->close();
-    return $ok;
+
+    // 2) Cek apakah baris ada; kalau belum ada, INSERT
+    $stmt = $koneksi->prepare("SELECT COUNT(*) AS n FROM tb_settings WHERE setting_key = ?");
+    $count = 0;
+    if ($stmt) {
+        $stmt->bind_param('s', $key);
+        $stmt->execute();
+        $res = $stmt->get_result();
+        $row = $res ? $res->fetch_assoc() : null;
+        $count = $row ? (int)$row['n'] : 0;
+        $stmt->close();
+    }
+    if ($count === 0) {
+        $stmt = $koneksi->prepare("INSERT INTO tb_settings (setting_key, setting_value) VALUES (?, ?)");
+        if (!$stmt) {
+            zapup_last_error('Prepare INSERT gagal: ' . $koneksi->error);
+            return false;
+        }
+        $stmt->bind_param('ss', $key, $value);
+        if (!$stmt->execute()) {
+            zapup_last_error('INSERT gagal: ' . $stmt->error);
+            $stmt->close();
+            return false;
+        }
+        $stmt->close();
+    }
+
+    // 3) Verifikasi baca ulang
+    $stmt = $koneksi->prepare("SELECT setting_value FROM tb_settings WHERE setting_key = ? LIMIT 1");
+    if ($stmt) {
+        $stmt->bind_param('s', $key);
+        $stmt->execute();
+        $res = $stmt->get_result();
+        $row = $res ? $res->fetch_assoc() : null;
+        $stmt->close();
+        $stored = $row ? (string)$row['setting_value'] : null;
+        if ($stored !== $value) {
+            zapup_last_error('Verifikasi simpan gagal: nilai di DB tidak berubah.');
+            return false;
+        }
+    }
+    zapup_last_error('');
+    return true;
 }
 
 function zapup_get_config($koneksi) {
     $base = trim((string)zapup_get_setting($koneksi, 'zapup_base_url', 'https://api.zapup.id/api/v1/h2h'));
+    // Normalisasi base URL lama dari dokumentasi yang ternyata 404
+    if (stripos($base, '/api/open-api/v1/h2h') !== false) {
+        $base = str_ireplace('/api/open-api/v1/h2h', '/api/v1/h2h', $base);
+        @zapup_set_setting($koneksi, 'zapup_base_url', $base);
+    }
     $base = rtrim($base, '/');
     return [
         'base_url' => $base,

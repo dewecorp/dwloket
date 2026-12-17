@@ -22,10 +22,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_POST['simpan_zapup']) || i
     }
 
     if (empty($errors)) {
-        zapup_set_setting($koneksi, 'zapup_base_url', rtrim($base_url, '/'));
-        zapup_set_setting($koneksi, 'zapup_api_key', $api_key);
-        zapup_set_setting($koneksi, 'zapup_callback_secret', $callback_secret);
-        if (isset($_POST['simpan_zapup'])) {
+        // Normalisasi URL lama yang 404
+        $base_url = str_ireplace('/api/open-api/v1/h2h', '/api/v1/h2h', $base_url);
+        $base_url = rtrim($base_url, '/');
+
+        $ok1 = zapup_set_setting($koneksi, 'zapup_base_url', $base_url);
+        if (!$ok1) $errors[] = 'Gagal simpan Base URL: ' . zapup_last_error();
+        $ok2 = zapup_set_setting($koneksi, 'zapup_api_key', $api_key);
+        if (!$ok2) $errors[] = 'Gagal simpan API Key: ' . zapup_last_error();
+        $ok3 = zapup_set_setting($koneksi, 'zapup_callback_secret', $callback_secret);
+        if (!$ok3) $errors[] = 'Gagal simpan Callback Secret: ' . zapup_last_error();
+
+        if (empty($errors) && isset($_POST['simpan_zapup'])) {
             $success = 'Pengaturan ZapUp berhasil disimpan.';
         }
     }
