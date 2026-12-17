@@ -166,6 +166,12 @@ function zapup_refine_category($category, $type, $name, $code, $provider, $api_c
         return 'Token PLN';
     }
 
+    // Internet rumah / broadband (IndiHome, MyRepublic, dll) — deteksi walau type/category sudah diisi
+    if (preg_match('/\b(indihome|myrepublic|my republic|biznet|first ?media|mnc ?play|oxygen|iconnet|hifi|hinet|wifi\.id|broadband|home internet|internet rumah|gigabit)\b/', $hay)
+        || (preg_match('/\binternet\b/', $hay) && strpos($hay, 'paket data') === false && strpos($hay, 'voucher data') === false)) {
+        return 'Internet';
+    }
+
     if ($category !== '') return $category;
 
     // Fallback keyword jika type tidak tersedia (dari nama/kategori/provider)

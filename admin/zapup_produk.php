@@ -485,8 +485,11 @@ document.addEventListener('DOMContentLoaded', function() {
             }
 
             applyKetModeMt(name, code);
-            if (window.jQuery && jQuery.fn.modal) {
+            var modalEl = document.getElementById('modalTransaksiProduk');
+            if (window.jQuery && jQuery.fn && jQuery.fn.modal) {
                 jQuery('#modalTransaksiProduk').modal('show');
+            } else if (window.bootstrap && bootstrap.Modal) {
+                bootstrap.Modal.getOrCreateInstance(modalEl).show();
             }
         });
     });
