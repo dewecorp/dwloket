@@ -104,12 +104,8 @@ function zapup_set_setting($koneksi, $key, $value) {
 }
 
 function zapup_get_config($koneksi) {
-    $base = trim((string)zapup_get_setting($koneksi, 'zapup_base_url', 'https://api.zapup.id/api/v1/h2h'));
-    // Normalisasi base URL lama dari dokumentasi yang ternyata 404
-    if (stripos($base, '/api/open-api/v1/h2h') !== false) {
-        $base = str_ireplace('/api/open-api/v1/h2h', '/api/v1/h2h', $base);
-        @zapup_set_setting($koneksi, 'zapup_base_url', $base);
-    }
+    // Base URL diambil apa adanya dari DB (bebas diubah user, tanpa default/normalisasi paksa)
+    $base = trim((string)zapup_get_setting($koneksi, 'zapup_base_url', ''));
     $base = rtrim($base, '/');
     return [
         'base_url' => $base,

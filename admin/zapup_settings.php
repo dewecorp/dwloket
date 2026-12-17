@@ -15,15 +15,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_POST['simpan_zapup']) || i
     $callback_secret = trim((string)($_POST['zapup_callback_secret'] ?? ''));
 
     if ($base_url === '') {
-        $base_url = 'https://api.zapup.id/api/v1/h2h';
-    }
-    if (!preg_match('#^https?://#i', $base_url)) {
+        $errors[] = 'Base URL ZapUp wajib diisi.';
+    } elseif (!preg_match('#^https?://#i', $base_url)) {
         $errors[] = 'Base URL harus diawali http:// atau https://';
     }
 
     if (empty($errors)) {
-        // Normalisasi URL lama yang 404
-        $base_url = str_ireplace('/api/open-api/v1/h2h', '/api/v1/h2h', $base_url);
+        // Simpan apa adanya (hanya buang trailing slash), tanpa default/normalisasi paksa
         $base_url = rtrim($base_url, '/');
 
         $ok1 = zapup_set_setting($koneksi, 'zapup_base_url', $base_url);
@@ -86,8 +84,8 @@ $callback_url = base_url('api/zapup_callback.php');
                     <form method="POST" action="">
                         <div class="form-group">
                             <label>Base URL ZapUp</label>
-                            <input type="text" name="zapup_base_url" class="form-control" value="<?=htmlspecialchars($cfg['base_url'])?>" placeholder="https://api.zapup.id/api/v1/h2h" required>
-                            <small class="text-muted">Default: <code>https://api.zapup.id/api/v1/h2h</code></small>
+                            <input type="text" name="zapup_base_url" class="form-control" value="<?=htmlspecialchars($cfg['base_url'])?>" placeholder="https://api.zapup.id/api/v1/h2h" autocomplete="off" required>
+                            <small class="text-muted">Bebas diubah sesuai dokumentasi/perubahan ZapUp. Contoh saat ini: <code>https://api.zapup.id/api/v1/h2h</code></small>
                         </div>
                         <div class="form-group">
                             <label>API Key</label>
