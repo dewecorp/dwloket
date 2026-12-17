@@ -11,6 +11,7 @@ function zapup_main_category_order() {
     return [
         'Pulsa',
         'Paket Data',
+        'Internet',
         'Voucher Data',
         'Inject Voucher',
         'Kartu Perdana',
@@ -18,6 +19,7 @@ function zapup_main_category_order() {
         'PLN Pascabayar',
         'PLN Non Taglist',
         'E-Wallet',
+        'Telepon',
         'Telepon & SMS',
         'E-Money',
         'TV',
@@ -29,22 +31,25 @@ function zapup_main_category_order() {
 
 function zapup_kategori_meta($kategori) {
     $k = (string)$kategori;
+    // Ikon memakai kelas Font Awesome yang tersedia di web ini
     $map = [
-        'Pulsa'           => ['icon' => 'fa-mobile-alt',   'color' => '#c9245a', 'bg' => '#ffe7ef', 'desc' => 'Semua operator'],
-        'Paket Data'      => ['icon' => 'fa-wifi',         'color' => '#2f5fd0', 'bg' => '#e6efff', 'desc' => 'Kuota internet'],
-        'Voucher Data'    => ['icon' => 'fa-ticket-alt',   'color' => '#0f766e', 'bg' => '#e6fffa', 'desc' => 'Voucher kuota'],
-        'Inject Voucher'  => ['icon' => 'fa-bolt',         'color' => '#a96800', 'bg' => '#fff4d6', 'desc' => 'Inject voucher'],
-        'Kartu Perdana'   => ['icon' => 'fa-sim-card',     'color' => '#7c3aed', 'bg' => '#f1eaff', 'desc' => 'Perdana & starter'],
-        'Token PLN'       => ['icon' => 'fa-bolt',         'color' => '#a96800', 'bg' => '#fff4d6', 'desc' => 'Prabayar'],
-        'PLN Pascabayar'  => ['icon' => 'fa-file-invoice', 'color' => '#a96800', 'bg' => '#fff4d6', 'desc' => 'Tagihan listrik'],
-        'PLN Non Taglist' => ['icon' => 'fa-file-invoice', 'color' => '#a96800', 'bg' => '#fff4d6', 'desc' => 'Non taglist'],
-        'E-Wallet'        => ['icon' => 'fa-wallet',       'color' => '#2f5fd0', 'bg' => '#e6efff', 'desc' => 'DANA, OVO, GoPay...'],
-        'Telepon & SMS'   => ['icon' => 'fa-phone',        'color' => '#0f766e', 'bg' => '#e6fffa', 'desc' => 'Pulsa telepon/SMS'],
-        'E-Money'         => ['icon' => 'fa-credit-card',  'color' => '#5b45c9', 'bg' => '#ece8ff', 'desc' => 'Flazz, Brizzi, e-Toll'],
-        'TV'              => ['icon' => 'fa-tv',           'color' => '#5b45c9', 'bg' => '#ece8ff', 'desc' => 'TV & parabola'],
-        'Voucher Game'    => ['icon' => 'fa-gamepad',      'color' => '#5b45c9', 'bg' => '#ece8ff', 'desc' => 'FF, ML, dan lainnya'],
-        'Tagihan'         => ['icon' => 'fa-file-invoice-dollar', 'color' => '#0f766e', 'bg' => '#e6fffa', 'desc' => 'PDAM & tagihan'],
-        'Lainnya'         => ['icon' => 'fa-box',          'color' => '#6b7280', 'bg' => '#f3f4f6', 'desc' => 'Produk lainnya'],
+        'Pulsa'           => ['icon' => 'fa-mobile',      'color' => '#c9245a', 'bg' => '#ffe7ef', 'desc' => 'Semua operator'],
+        'Paket Data'      => ['icon' => 'fa-wifi',        'color' => '#2f5fd0', 'bg' => '#e6efff', 'desc' => 'Kuota internet seluler'],
+        'Internet'        => ['icon' => 'fa-globe',       'color' => '#0369a1', 'bg' => '#e0f2fe', 'desc' => 'IndiHome, MyRepublic, dll'],
+        'Voucher Data'    => ['icon' => 'fa-ticket-alt',  'color' => '#0f766e', 'bg' => '#e6fffa', 'desc' => 'Voucher kuota'],
+        'Inject Voucher'  => ['icon' => 'fa-bolt',        'color' => '#a96800', 'bg' => '#fff4d6', 'desc' => 'Inject voucher'],
+        'Kartu Perdana'   => ['icon' => 'fa-id-card',     'color' => '#7c3aed', 'bg' => '#f1eaff', 'desc' => 'Perdana & starter'],
+        'Token PLN'       => ['icon' => 'fa-bolt',        'color' => '#a96800', 'bg' => '#fff4d6', 'desc' => 'Prabayar'],
+        'PLN Pascabayar'  => ['icon' => 'fa-list-alt',    'color' => '#a96800', 'bg' => '#fff4d6', 'desc' => 'Tagihan listrik'],
+        'PLN Non Taglist' => ['icon' => 'fa-list-alt',    'color' => '#a96800', 'bg' => '#fff4d6', 'desc' => 'Non taglist'],
+        'E-Wallet'        => ['icon' => 'fa-credit-card', 'color' => '#2f5fd0', 'bg' => '#e6efff', 'desc' => 'DANA, OVO, GoPay...'],
+        'Telepon'         => ['icon' => 'fa-tty',         'color' => '#0f766e', 'bg' => '#e6fffa', 'desc' => 'Telepon rumah / PSTN'],
+        'Telepon & SMS'   => ['icon' => 'fa-phone',       'color' => '#0f766e', 'bg' => '#e6fffa', 'desc' => 'Paket telepon/SMS'],
+        'E-Money'         => ['icon' => 'fa-credit-card', 'color' => '#5b45c9', 'bg' => '#ece8ff', 'desc' => 'Flazz, Brizzi, e-Toll'],
+        'TV'              => ['icon' => 'fa-tv',          'color' => '#5b45c9', 'bg' => '#ece8ff', 'desc' => 'TV & parabola'],
+        'Voucher Game'    => ['icon' => 'fa-gamepad',     'color' => '#5b45c9', 'bg' => '#ece8ff', 'desc' => 'FF, ML, dan lainnya'],
+        'Tagihan'         => ['icon' => 'fa-list-alt',    'color' => '#0f766e', 'bg' => '#e6fffa', 'desc' => 'PDAM & tagihan'],
+        'Lainnya'         => ['icon' => 'fa-box',         'color' => '#6b7280', 'bg' => '#f3f4f6', 'desc' => 'Produk lainnya'],
     ];
     return $map[$k] ?? ['icon' => 'fa-folder-open', 'color' => '#6b7280', 'bg' => '#f3f4f6', 'desc' => ''];
 }
@@ -56,6 +61,9 @@ function zapup_type_to_category($type) {
         'PAKET_INTERNET' => 'Paket Data',
         'PAKET_DATA' => 'Paket Data',
         'DATA' => 'Paket Data',
+        'INTERNET' => 'Internet',
+        'HOME_INTERNET' => 'Internet',
+        'BROADBAND' => 'Internet',
         'VOUCHER_DATA' => 'Voucher Data',
         'VOUCHER' => 'Inject Voucher',
         'INJECT_VOUCHER' => 'Inject Voucher',
@@ -68,6 +76,8 @@ function zapup_type_to_category($type) {
         'E-MONEY' => 'E-Money',
         'TELEPHONE' => 'Telepon & SMS',
         'TELEPON' => 'Telepon & SMS',
+        'HOME_PHONE' => 'Telepon',
+        'PSTN' => 'Telepon',
         'TV' => 'TV',
         'GAME' => 'Voucher Game',
         'VOUCHER_GAME' => 'Voucher Game',
@@ -156,14 +166,35 @@ function zapup_refine_category($category, $type, $name, $code, $provider, $api_c
         return 'Token PLN';
     }
 
-    // Produk non-PLN yang punya kata 'pln' di nama/kategori (mis. produk lain) jangan salah masuk PLN
-    if ($category === '') {
-        // lanjut ke fallback keyword di bawah
-    }
-
     if ($category !== '') return $category;
 
     // Fallback keyword jika type tidak tersedia (dari nama/kategori/provider)
+    $prov_l = strtolower(trim((string)$provider));
+    $api_l = strtolower(trim((string)$api_category));
+    $mobile_operator = preg_match('/\b(telkomsel|indosat|xl|axis|tri|three|smartfren|by\.u|byu)\b/', $prov_l);
+
+    // Internet rumah / broadband (IndiHome, MyRepublic, Biznet, dll)
+    if (preg_match('/\b(indihome|myrepublic|my republic|biznet|first ?media|mnc ?play|oxygen|iconnet|hifi|hinet|wifi\.id|orbit|broadband|home internet|internet rumah|gigabit)\b/', $hay)) {
+        return 'Internet';
+    }
+    if (!$mobile_operator && preg_match('/\b(internet)\b/', $api_l . ' ' . $prov_l)
+        && strpos($api_l, 'paket') === false && strpos($api_l, 'kuota') === false) {
+        return 'Internet';
+    }
+
+    // Telepon rumah / PSTN
+    if (preg_match('/\b(telepon rumah|telkom rumah|pstn|fixed line|home phone|fixed voice)\b/', $hay)) {
+        return 'Telepon';
+    }
+    if (strpos($prov_l, 'telkom') !== false && !$mobile_operator
+        && strpos($hay, 'indihome') === false && preg_match('/\b(telepon|telephone|telp|nelpon|rumah)\b/', $hay)) {
+        return 'Telepon';
+    }
+    if (!$mobile_operator && preg_match('/\b(telepon|telephone)\b/', $api_l)
+        && strpos($hay, 'paket') === false && strpos($hay, 'pulsa') === false && strpos($hay, 'sms') === false) {
+        return 'Telepon';
+    }
+
     if (preg_match('/\b(dana|ovo|gopay|go-pay|shopeepay|shopee pay|linkaja|sakuku|grabpay|e-wallet|ewallet)\b/', $hay)) return 'E-Wallet';
     if (preg_match('/\b(e-?money|emoney|flazz|brizzi|tapcash|e-toll|etoll|e-money)\b/', $hay)) return 'E-Money';
     if (preg_match('/\b(free fire|mobile legends|pubg|genshin|roblox|steam|garena|diamond|diamonds|uc|voucher game|game)\b/', $hay)) return 'Voucher Game';

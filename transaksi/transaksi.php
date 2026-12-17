@@ -360,27 +360,28 @@ include_once('../header.php');
     .stat-card-bs--warning:not(#x) { background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%); }
 
     /* Pemilih produk ala ZapUp */
-    .zp-cat-tabs { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 8px; }
+    .zp-cat-tabs { display: flex; flex-wrap: wrap; gap: 8px; padding: 2px 0 4px; }
     .zp-cat-tab {
         display: flex; align-items: center; gap: 8px; flex: 0 0 auto;
-        border: 1.5px solid #ead3dd; background: #fff; border-radius: 12px;
+        border: 1.5px solid #ead3dd !important; background: #fff !important; border-radius: 12px;
         padding: 7px 12px 7px 8px; cursor: pointer; transition: all .15s;
     }
-    .zp-cat-tab:hover { border-color: #c9245a; }
-    .zp-cat-tab.selected { border-color: #c9245a; background: #fff5f8; box-shadow: 0 4px 12px rgba(201,36,90,.12); }
+    .zp-cat-tab:hover { border-color: #c9245a !important; }
+    .zp-cat-tab.selected { border-color: #c9245a !important; background: #fff5f8 !important; box-shadow: 0 4px 12px rgba(201,36,90,.12); }
     .zp-cat-ico {
         width: 32px; height: 32px; border-radius: 9px; flex: 0 0 32px;
         display: inline-flex; align-items: center; justify-content: center; font-size: .85rem;
     }
+    .zp-cat-ico i, .zp-cat-ico i:before { color: inherit !important; }
     .zp-cat-txt { display: flex; flex-direction: column; text-align: left; line-height: 1.15; }
-    .zp-cat-name { font-size: .78rem; font-weight: 700; color: #1f2937; white-space: nowrap; }
-    .zp-cat-count { font-size: .65rem; color: #6b7280; white-space: nowrap; }
-    .zp-provider-pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+    .zp-cat-name { font-size: .78rem; font-weight: 700; color: #1f2937 !important; white-space: nowrap; }
+    .zp-cat-count { font-size: .65rem; color: #6b7280 !important; white-space: nowrap; }
+    .zp-provider-pills { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 2px; }
     .zp-provider-pill {
-        flex: 0 0 auto; border: 1px solid #ead3dd; background: #fff; border-radius: 8px;
-        padding: 5px 10px; font-size: .74rem; font-weight: 600; color: #6b7280; cursor: pointer;
+        flex: 0 0 auto; border: 1px solid #ead3dd !important; background: #fff !important; border-radius: 8px;
+        padding: 5px 10px; font-size: .74rem !important; font-weight: 600; color: #4b5563 !important; cursor: pointer;
     }
-    .zp-provider-pill.selected { border-color: #c9245a; color: #c9245a; background: #fff5f8; }
+    .zp-provider-pill.selected { border-color: #c9245a !important; color: #c9245a !important; background: #fff5f8 !important; }
     .zp-produk-list { border: 1px solid #f0e1e7; border-radius: 12px; overflow: hidden; }
     .zp-produk-row {
         display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center;
@@ -390,13 +391,13 @@ include_once('../header.php');
     .zp-produk-row:hover { background: #fff5f8; }
     .zp-produk-row.selected { background: #f0fff4; box-shadow: inset 3px 0 0 #28a745; }
     .zp-produk-row.is-off { background: #fafafa; opacity: .6; cursor: not-allowed; }
-    .zp-produk-name { font-size: .8rem; font-weight: 600; color: #111827; line-height: 1.25; }
-    .zp-produk-sub { font-size: .67rem; color: #6b7280; margin-top: 1px; }
-    .zp-produk-code { font-family: monospace; font-weight: 700; color: #374151; }
-    .zp-produk-price { font-size: .82rem; font-weight: 700; color: #047857; text-align: right; white-space: nowrap; }
+    .zp-produk-name { font-size: .8rem; font-weight: 600; color: #111827 !important; line-height: 1.25; }
+    .zp-produk-sub { font-size: .67rem; color: #6b7280 !important; margin-top: 1px; }
+    .zp-produk-code { font-family: monospace; font-weight: 700; color: #374151 !important; }
+    .zp-produk-price { font-size: .82rem; font-weight: 700; color: #047857 !important; text-align: right; white-space: nowrap; }
     .zp-produk-note { font-size: .62rem; font-weight: 600; text-align: right; }
-    .zp-produk-note.warn { color: #b45309; }
-    .zp-produk-note.off { color: #dc3545; }
+    .zp-produk-note.warn { color: #b45309 !important; }
+    .zp-produk-note.off { color: #dc3545 !important; }
 
     /* Peningkatan tinggi baris tabel modal edit */
     #tableEditMultiple td, #tableEditMultiple th {
@@ -522,7 +523,7 @@ include_once('../header.php');
                             <div class="zp-cat-tabs" id="zpKategoriTabs">
                                 <?php foreach ($all_kategori as $kategori): $meta = zapup_kategori_meta($kategori['kategori']); ?>
                                 <button type="button" class="zp-cat-tab kategori-card" data-kategori="<?=htmlspecialchars($kategori['kategori'])?>">
-                                    <span class="zp-cat-ico" style="background:<?=$meta['bg']?>;color:<?=$meta['color']?>;"><i class="fa <?=$meta['icon']?>"></i></span>
+                                    <span class="zp-cat-ico" style="background:<?=$meta['bg']?>;color:<?=$meta['color']?> !important;"><i class="fa <?=$meta['icon']?>"></i></span>
                                     <span class="zp-cat-txt">
                                         <span class="zp-cat-name"><?=htmlspecialchars($kategori['kategori'])?></span>
                                         <span class="zp-cat-count"><?=(int)($kategori['jumlah_produk'] ?? 0)?> produk</span>
@@ -574,10 +575,8 @@ include_once('../header.php');
                                         <input type="text" name="idpel" id="idpel" class="form-control" required placeholder="Nomor tujuan / ID pelanggan">
                                         <div class="input-group-append">
                                             <button type="button" class="btn btn-info" data-target="#modalItem" data-toggle="modal" aria-label="Cari pelanggan"><i class="fa fa-search"></i></button>
-                                            <button type="button" class="btn btn-outline-primary" id="btnZapupInquiry" title="Cek nama/tagihan ZapUp"><i class="fa fa-user-check"></i></button>
                                         </div>
                                     </div>
-                                    <small id="inquiryInfo" class="form-text text-muted"></small>
                                 </div>
                                 <div class="form-group mb-3">
                                     <label>Nama Pelanggan</label>
@@ -980,7 +979,7 @@ jQuery(function($) {
                      data-max-amount="${p.max_amount || 0}"
                      data-available="${available}">
                     <div class="d-flex align-items-start" style="gap:8px;">
-                        <span class="zp-cat-ico" style="width:26px;height:26px;flex:0 0 26px;font-size:.7rem;background:${escapeHtml(p.icon_bg || '#f3f4f6')};color:${escapeHtml(p.icon_color || '#6b7280')};"><i class="fa ${escapeHtml(p.icon || 'fa-box')}"></i></span>
+                        <span class="zp-cat-ico" style="width:26px;height:26px;flex:0 0 26px;font-size:.7rem;background:${escapeHtml(p.icon_bg || '#f3f4f6')};color:${escapeHtml(p.icon_color || '#6b7280')} !important;"><i class="fa ${escapeHtml(p.icon || 'fa-box')}"></i></span>
                         <div>
                             <div class="zp-produk-name">${escapeHtml(nama)}</div>
                             <div class="zp-produk-sub">${subParts.join(' &bull; ')}</div>
@@ -1079,34 +1078,6 @@ jQuery(function($) {
     // Muat kategori pertama otomatis (seperti tab default di ZapUp)
     const firstKategori = $('#zpKategoriTabs .kategori-card').first();
     if (firstKategori.length) firstKategori.trigger('click');
-
-    // ZapUp inquiry (cek nama/tagihan)
-    $(document).on('click', '#btnZapupInquiry', function() {
-        const kode = ($('#produk_kode').val() || '').trim();
-        const idpel = ($('#idpel').val() || '').trim();
-        if (!kode) { Swal && Swal.fire({icon:'warning', title:'Pilih produk dulu', text:'Pilih produk ZapUp terlebih dahulu.'}); return; }
-        if (!idpel) { Swal && Swal.fire({icon:'warning', title:'Nomor tujuan kosong', text:'Isi ID Pelanggan / No Tujuan dulu.'}); return; }
-        const btn = $(this);
-        btn.prop('disabled', true);
-        $('#inquiryInfo').text('Mengecek...');
-        $.post('<?=base_url('transaksi/zapup_inquiry.php')?>', { product_code: kode, customer_no: idpel }, function(res) {
-            btn.prop('disabled', false);
-            if (res && res.success && res.data) {
-                const d = res.data;
-                let msg = 'Nama: ' + (d.name || '-');
-                if (d.total) msg += ' | Total: Rp ' + parseInt(d.total).toLocaleString('id-ID');
-                if (d.warning) msg += ' | ' + d.warning;
-                $('#inquiryInfo').text(msg);
-                if (d.name && !$('#nama').val()) { $('#nama').val(d.name); }
-                if (d.total) { $('#harga').val(formatRupiah(String(d.total))); }
-            } else {
-                $('#inquiryInfo').text('Inquiry gagal: ' + ((res && res.message) || 'Unknown error'));
-            }
-        }, 'json').fail(function(xhr){
-            btn.prop('disabled', false);
-            $('#inquiryInfo').text('Inquiry gagal (network/server).');
-        });
-    });
 
     // Auto-submit filter
     $(document).on('change', '.auto-submit', function() {
@@ -1241,7 +1212,6 @@ function resetForm() {
     $('#produk_kode').val('');
     $('#amount').val('');
     $('#produkInfo').text('');
-    $('#inquiryInfo').text('');
     $('#produk-accordion-container').hide();
     $('.kategori-card').removeClass('selected');
     $('#zpKategoriInfo').text('');
