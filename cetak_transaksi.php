@@ -250,8 +250,6 @@ $ket_label = struk_ket_label($produk_display, (string) ($data['ket'] ?? ''));
 
         <div class="receipt-footer">
             <p>Terima kasih atas pembayarannya</p>
-            <p>Informasi Hubungi Call Center atau Agen Terdekat</p>
-            <p><strong>Supported by OrderKuota</strong></p>
         </div>
     </div>
 

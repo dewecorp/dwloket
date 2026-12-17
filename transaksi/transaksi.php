@@ -350,7 +350,7 @@ include_once('../header.php');
         </div>
     </div>
 
-    <!-- Form Tambah Transaksi -->
+    <!-- Pilih Produk -->
     <div class="row mb-4">
         <div class="col-12">
             <div class="modern-card">
@@ -358,30 +358,45 @@ include_once('../header.php');
                     <h4><i class="fa fa-plus"></i> Tambah Transaksi</h4>
                 </div>
                 <div class="modern-card-body">
-                    <form action="" method="POST" id="formTambahTransaksi">
-                        <!-- Kategori Grid -->
-                        <div class="row mb-4" id="kategori-grid">
-                            <?php if (!empty($all_kategori)): ?>
-                                <?php foreach ($all_kategori as $kategori): ?>
-                                <div class="col-md-2 col-6 mb-3">
-                                    <div class="card kategori-card border text-center p-2" data-kategori="<?=htmlspecialchars($kategori['kategori'])?>">
-                                        <i class="fa fa-folder-open text-primary mb-1"></i>
-                                        <div style="font-size: 0.8rem; font-weight: 600;"><?=htmlspecialchars($kategori['kategori'])?></div>
-                                    </div>
+                    <p class="text-muted mb-3" style="font-size:.85rem;">Pilih kategori lalu klik produk untuk membuka form transaksi.</p>
+                    <!-- Kategori Grid -->
+                    <div class="row mb-3" id="kategori-grid">
+                        <?php if (!empty($all_kategori)): ?>
+                            <?php foreach ($all_kategori as $kategori): ?>
+                            <div class="col-md-2 col-6 mb-3">
+                                <div class="card kategori-card border text-center p-2" data-kategori="<?=htmlspecialchars($kategori['kategori'])?>">
+                                    <i class="fa fa-folder-open text-primary mb-1"></i>
+                                    <div style="font-size: 0.8rem; font-weight: 600;"><?=htmlspecialchars($kategori['kategori'])?></div>
                                 </div>
-                                <?php endforeach; ?>
-                            <?php endif; ?>
-                        </div>
-
-                        <!-- Produk Accordion (AJAX) -->
-                        <div id="produk-accordion-container" style="display: none;" class="mb-4">
-                            <div class="modern-card border p-3">
-                                <h6 class="mb-3">Pilih Produk</h6>
-                                <div id="produkAccordion" class="row"></div>
                             </div>
-                        </div>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
+                    </div>
 
-                        <!-- Main Form Fields -->
+                    <!-- Produk (AJAX) -->
+                    <div id="produk-accordion-container" style="display: none;" class="mb-2">
+                        <div class="modern-card border p-3">
+                            <h6 class="mb-3">Pilih Produk</h6>
+                            <div id="produkAccordion" class="row"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Transaksi -->
+    <div class="modal fade" id="modalTransaksi" tabindex="-1" role="dialog" aria-labelledby="modalTransaksiLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalTransaksiLabel"><i class="fa fa-shopping-cart"></i> Transaksi</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <form action="" method="POST" id="formTambahTransaksi">
+                    <div class="modal-body">
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="form-group mb-3">
@@ -428,12 +443,12 @@ include_once('../header.php');
                                 </div>
                             </div>
                         </div>
-                        <div class="text-right">
-                            <button type="button" class="btn btn-secondary" onclick="resetForm()">Reset</button>
-                            <button type="submit" name="simpan" class="btn btn-success">Simpan Transaksi</button>
-                        </div>
-                    </form>
-                </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" onclick="resetForm()">Reset</button>
+                        <button type="submit" name="simpan" class="btn btn-success">Simpan Transaksi</button>
+                    </div>
+                </form>
             </div>
         </div>
     </div>
@@ -764,6 +779,7 @@ jQuery(function($) {
         $('#harga').val(formatRupiah(String($(this).data('harga'))));
         $('#produk').val($(this).data('produk'));
         setKetMode($(this).data('produk'), $(this).data('kode'));
+        $('#modalTransaksi').modal('show');
     });
 
     // Auto-submit filter
@@ -888,16 +904,15 @@ jQuery(function($) {
         });
     });
 
-    setTimeout(() => {
-        const target = $('#formTambahTransaksi');
-        if (target.length) $('html, body').animate({ scrollTop: target.offset().top - 80 }, 500);
-    }, 300);
+    // jaga scroll/backdrop saat modal bertumpuk (modal pelanggan dibuka dari modal transaksi)
+    $(document).on('hidden.bs.modal', '.modal', function () {
+        if ($('.modal:visible').length) $('body').addClass('modal-open');
+    });
 });
 
 function resetForm() {
     $('#formTambahTransaksi')[0].reset();
-    $('#produk-accordion-container').hide();
-    $('.kategori-card').removeClass('selected');
+    $('.produk-grid-item').removeClass('selected');
     setKetMode('', '');
 }
 </script>
