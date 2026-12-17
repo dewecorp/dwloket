@@ -32,8 +32,8 @@ function zapup_produk_cache($koneksi, $force = false) {
         $code = trim((string)($p['code'] ?? ''));
         if ($code === '') continue;
         $name = (string)($p['name'] ?? $code);
+        // Kategori diambil apa adanya dari field category ZapUp (tanpa fallback ke provider)
         $category = trim((string)($p['category'] ?? ''));
-        if ($category === '') $category = trim((string)($p['provider'] ?? 'LAINNYA'));
         if ($category === '') $category = 'LAINNYA';
 
         $cache[] = [
@@ -97,8 +97,7 @@ function getAllKategori() {
     $all = zapup_produk_cache($koneksi);
     $map = [];
     foreach ($all as $p) {
-        if (empty($p['status'])) continue;
-        $cat = (string)$p['kategori'];
+        $cat = trim((string)$p['kategori']);
         if ($cat === '') $cat = 'LAINNYA';
         if (!isset($map[$cat])) $map[$cat] = 0;
         $map[$cat]++;

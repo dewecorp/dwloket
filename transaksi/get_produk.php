@@ -10,7 +10,7 @@ $produk_list = [];
 
 if (isset($_GET['kategori']) && $_GET['kategori'] !== '') {
     $kategori = $_GET['kategori'];
-    $produk_list = getProdukByKategori(null, $kategori, true);
+    $produk_list = getProdukByKategori(null, $kategori, false);
     if (isset($_GET['provider']) && $_GET['provider'] !== '') {
         $provider_filter = trim((string)$_GET['provider']);
         $produk_list = array_values(array_filter($produk_list, function($p) use ($provider_filter) {

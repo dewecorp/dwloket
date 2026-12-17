@@ -912,6 +912,7 @@ jQuery(function($) {
                         <div class="text-success" style="font-size: 0.7rem; font-weight:600;">Rp ${parseInt(p.harga || 0).toLocaleString('id-ID')}</div>
                         ${p.is_open_amount ? '<div class="text-muted" style="font-size:0.65rem;">Nominal bebas</div>' : ''}
                         ${p.need_inquiry ? '<div class="text-info" style="font-size:0.65rem;">Perlu cek nama</div>' : ''}
+                        ${p.is_available ? '' : '<div class="text-danger" style="font-size:0.65rem;">Tidak tersedia</div>'}
                     </div>
                 </div>`;
         });
