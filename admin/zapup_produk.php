@@ -158,7 +158,7 @@ uksort($groups, function($a, $b) use ($order) {
                         <div class="row mb-3" style="gap:8px 0;">
                             <div class="col-md-5 mb-2 mb-md-0">
                                 <div class="input-group">
-                                    <div class="input-group-prepend"><span class="input-group-text"><i class="fa fa-search"></i></span></div>
+                                    <div class="input-group-prepend"><span class="input-group-text"><i class="fa fa-undo"></i></span></div>
                                     <input type="text" id="filterProduk" class="form-control" placeholder="Cari kode / nama / provider / kategori...">
                                 </div>
                             </div>

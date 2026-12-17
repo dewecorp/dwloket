@@ -546,7 +546,7 @@ include_once('../header.php');
                                 <div class="row mb-2" id="produkToolbar">
                                     <div class="col-md-6 mb-2 mb-md-0">
                                         <div class="input-group input-group-sm">
-                                            <div class="input-group-prepend"><span class="input-group-text"><i class="fa fa-search"></i></span></div>
+                                            <div class="input-group-prepend"><span class="input-group-text"><i class="fa fa-undo"></i></span></div>
                                             <input type="text" id="produkSearch" class="form-control" placeholder="Cari kode / nama / provider produk...">
                                         </div>
                                     </div>
