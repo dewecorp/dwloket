@@ -73,7 +73,8 @@ function getProdukByKategori($id_bayar = null, $kategori = null, $only_active = 
     foreach ($all as $p) {
         if ($only_active && empty($p['status'])) continue;
         if ($kategori !== null && $kategori !== '') {
-            if (stripos((string)$p['kategori'], (string)$kategori) === false) continue;
+            // Cocokkan kategori persis (case-insensitive) agar produk tidak tercampur
+            if (strcasecmp(trim((string)$p['kategori']), trim((string)$kategori)) !== 0) continue;
         }
         $out[] = $p;
     }

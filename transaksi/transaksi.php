@@ -492,6 +492,7 @@ include_once('../header.php');
                                     <div class="card kategori-card border text-center p-2" data-kategori="<?=htmlspecialchars($kategori['kategori'])?>">
                                         <i class="fa fa-folder-open text-primary mb-1"></i>
                                         <div style="font-size: 0.8rem; font-weight: 600;"><?=htmlspecialchars($kategori['kategori'])?></div>
+                                        <div class="text-muted" style="font-size: 0.65rem;"><?=(int)($kategori['jumlah_produk'] ?? 0)?> produk</div>
                                     </div>
                                 </div>
                                 <?php endforeach; ?>
@@ -501,7 +502,20 @@ include_once('../header.php');
                         <!-- Produk Accordion (AJAX) -->
                         <div id="produk-accordion-container" style="display: none;" class="mb-4">
                             <div class="modern-card border p-3">
-                                <h6 class="mb-3">Pilih Produk</h6>
+                                <div class="d-flex align-items-center justify-content-between flex-wrap mb-2" style="gap:8px;">
+                                    <h6 class="mb-0">Pilih Produk <span id="produkKategoriLabel" class="text-muted" style="font-weight:400;"></span></h6>
+                                    <span id="produkCount" class="badge badge-light"></span>
+                                </div>
+                                <div class="row mb-2" id="produkToolbar">
+                                    <div class="col-md-7 mb-2 mb-md-0">
+                                        <input type="text" id="produkSearch" class="form-control form-control-sm" placeholder="Cari kode / nama produk...">
+                                    </div>
+                                    <div class="col-md-5">
+                                        <select id="produkProvider" class="form-control form-control-sm">
+                                            <option value="">Semua Provider</option>
+                                        </select>
+                                    </div>
+                                </div>
                                 <div id="produkAccordion" class="row"></div>
                             </div>
                         </div>
@@ -840,42 +854,97 @@ jQuery(function($) {
         loadProduk(kategori);
     });
 
+    let currentProdukList = [];
+    let currentKategori = '';
+
+    function populateProviderFilter(list) {
+        const sel = $('#produkProvider');
+        const current = sel.val() || '';
+        const map = {};
+        list.forEach(p => {
+            const prov = String(p.provider || '').trim();
+            if (prov !== '') map[prov] = (map[prov] || 0) + 1;
+        });
+        const provs = Object.keys(map).sort();
+        let opts = '<option value="">Semua Provider</option>';
+        provs.forEach(prov => {
+            opts += '<option value="' + escapeHtml(prov) + '">' + escapeHtml(prov) + ' (' + map[prov] + ')</option>';
+        });
+        sel.html(opts);
+        if (current && map[current] !== undefined) sel.val(current);
+        sel.prop('disabled', provs.length === 0);
+    }
+
+    function renderProdukList() {
+        const q = ($('#produkSearch').val() || '').toLowerCase().trim();
+        const prov = $('#produkProvider').val() || '';
+        let html = '';
+        let shown = 0;
+        currentProdukList.forEach(p => {
+            const nama = String(p.produk || p.keterangan || '');
+            const kode = String(p.kode || '');
+            const provider = String(p.provider || '').trim();
+            const kat = String(p.kategori || '').trim();
+            if (prov && provider.toLowerCase() !== prov.toLowerCase()) return;
+            const hay = (kode + ' ' + nama + ' ' + provider + ' ' + kat).toLowerCase();
+            if (q && hay.indexOf(q) === -1) return;
+
+            const needInquiry = p.need_inquiry ? '1' : '0';
+            const openAmt = p.is_open_amount ? '1' : '0';
+            const unavailable = (!p.is_available && p.status == 0) ? '1' : '0';
+            shown++;
+            html += `
+                <div class="col-md-3 col-6 mb-2">
+                    <div class="card produk-grid-item border p-2 ${unavailable==='1' ? 'opacity-50' : ''}"
+                         data-kode="${escapeHtml(kode)}"
+                         data-harga="${p.harga}"
+                         data-produk="${escapeHtml(nama)}"
+                         data-need-inquiry="${needInquiry}"
+                         data-open-amount="${openAmt}"
+                         data-min-amount="${p.min_amount || 0}"
+                         data-max-amount="${p.max_amount || 0}"
+                         data-available="${p.is_available ? '1' : '0'}">
+                        <div class="d-flex justify-content-between align-items-start" style="gap:4px;">
+                            <div style="font-size: 0.75rem; font-weight: 700;">${escapeHtml(kode)}</div>
+                            ${provider ? '<span class="badge badge-light" style="font-size:0.6rem;">' + escapeHtml(provider) + '</span>' : ''}
+                        </div>
+                        <div style="font-size: 0.72rem; line-height:1.2; margin-top:2px;">${escapeHtml(nama)}</div>
+                        <div class="text-success" style="font-size: 0.7rem; font-weight:600;">Rp ${parseInt(p.harga || 0).toLocaleString('id-ID')}</div>
+                        ${p.is_open_amount ? '<div class="text-muted" style="font-size:0.65rem;">Nominal bebas</div>' : ''}
+                        ${p.need_inquiry ? '<div class="text-info" style="font-size:0.65rem;">Perlu cek nama</div>' : ''}
+                    </div>
+                </div>`;
+        });
+        produkAccordion.html(html || '<div class="col-12 text-center text-muted">Produk tidak ditemukan</div>');
+        $('#produkCount').text(shown + ' produk');
+    }
+
     function loadProduk(kategori) {
+        currentKategori = kategori || '';
+        $('#produkKategoriLabel').text(currentKategori ? '(' + currentKategori + ')' : '');
         produkAccordionContainer.show();
         produkAccordion.html('<div class="col-12 text-center">Memuat...</div>');
+        $('#produkSearch').val('');
+        $('#produkProvider').html('<option value="">Semua Provider</option>').prop('disabled', true);
         $.getJSON('<?=base_url('transaksi/get_produk.php')?>', { kategori: kategori }, function(data) {
             if (data.success) {
-                let html = '';
-                data.produk.forEach(p => {
-                    const needInquiry = p.need_inquiry ? '1' : '0';
-                    const openAmt = p.is_open_amount ? '1' : '0';
-                    const unavailable = (!p.is_available && p.status == 0) ? '1' : '0';
-                    html += `
-                        <div class="col-md-3 col-6 mb-2">
-                            <div class="card produk-grid-item border p-2 ${unavailable==='1' ? 'opacity-50' : ''}" 
-                                 data-kode="${escapeHtml(p.kode)}" 
-                                 data-harga="${p.harga}" 
-                                 data-produk="${escapeHtml(p.produk || p.keterangan || '')}"
-                                 data-need-inquiry="${needInquiry}"
-                                 data-open-amount="${openAmt}"
-                                 data-min-amount="${p.min_amount || 0}"
-                                 data-max-amount="${p.max_amount || 0}"
-                                 data-available="${p.is_available ? '1' : '0'}">
-                                <div style="font-size: 0.75rem; font-weight: 700;">${escapeHtml(p.kode)}</div>
-                                <div class="text-success" style="font-size: 0.7rem;">Rp ${parseInt(p.harga || 0).toLocaleString('id-ID')}</div>
-                                ${p.is_open_amount ? '<div class="text-muted" style="font-size:0.65rem;">Nominal bebas</div>' : ''}
-                                ${p.need_inquiry ? '<div class="text-info" style="font-size:0.65rem;">Perlu cek nama</div>' : ''}
-                            </div>
-                        </div>`;
-                });
-                produkAccordion.html(html || '<div class="col-12 text-center text-muted">Produk tidak ditemukan</div>');
+                currentProdukList = data.produk || [];
+                populateProviderFilter(currentProdukList);
+                renderProdukList();
             } else {
+                currentProdukList = [];
                 produkAccordion.html('<div class="col-12 text-center text-danger">Gagal memuat produk</div>');
+                $('#produkCount').text('');
             }
         }).fail(function() {
+            currentProdukList = [];
             produkAccordion.html('<div class="col-12 text-center text-danger">Gagal memuat produk ZapUp</div>');
+            $('#produkCount').text('');
         });
     }
+
+    $(document).on('input', '#produkSearch', renderProdukList);
+    $(document).on('change', '#produkProvider', renderProdukList);
 
     function escapeHtml(s) {
         return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
