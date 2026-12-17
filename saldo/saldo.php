@@ -1,24 +1,6 @@
 <?php
 $page_title = 'Saldo';
 include_once('../header.php');
-require_once '../libs/zapup_helper.php';
-require_once '../libs/saldo_helper.php';
-
-$zapup_balance = null;
-$zapup_error = null;
-$saldo_source = 'Lokal';
-$total_saldo = get_total_saldo($koneksi);
-
-if (function_exists('zapup_is_configured') && zapup_is_configured($koneksi)) {
-    $bal = zapup_get_balance($koneksi);
-    if ($bal['success'] && isset($bal['data']['balance'])) {
-        $zapup_balance = (float)$bal['data']['balance'];
-        $total_saldo = $zapup_balance;
-        $saldo_source = 'ZapUp';
-    } else {
-        $zapup_error = $bal['error'] ?? 'Gagal mengambil saldo ZapUp';
-    }
-}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -44,48 +26,26 @@ if (function_exists('zapup_is_configured') && zapup_is_configured($koneksi)) {
             </div>
         </div>
         <div class="container-fluid">
-            <div class="row mb-3">
-                <div class="col-md-6">
-                    <div class="modern-card">
-                        <div class="modern-card-header">
-                            <h4><i class="fa fa-wallet"></i> Saldo ZapUp</h4>
-                        </div>
-                        <div class="modern-card-body">
-                            <div style="font-size: 2rem; font-weight: 700; color: #0f766e;">
-                                Rp <?=number_format((float)$total_saldo, 0, ',', '.')?>
-                            </div>
-                            <div class="text-muted mt-2">Sumber: <?=$saldo_source?></div>
-                            <?php if ($zapup_error): ?>
-                                <div class="alert alert-warning mt-3 mb-0">
-                                    <i class="fa fa-exclamation-triangle"></i> <?=htmlspecialchars($zapup_error)?>
-                                    <div class="small mt-1">Menampilkan saldo lokal sebagai fallback.</div>
-                                </div>
-                            <?php endif; ?>
-                            <?php if (!zapup_is_configured($koneksi)): ?>
-                                <div class="alert alert-info mt-3 mb-0">
-                                    ZapUp belum dikonfigurasi. <a href="<?=base_url('admin/zapup_settings.php')?>">Atur di sini</a>.
-                                </div>
-                            <?php endif; ?>
-                            <div class="mt-3">
-                                <a href="<?=base_url('saldo/saldo.php')?>" class="btn btn-sm btn-primary"><i class="fa fa-sync"></i> Refresh</a>
-                                <a href="<?=base_url('admin/zapup_settings.php')?>" class="btn btn-sm btn-outline-secondary"><i class="fa fa-cog"></i> Pengaturan ZapUp</a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
             <div class="row">
                 <div class="col-12">
                     <div class="modern-card">
                         <div class="modern-card-header">
                             <h4>
-                                <i class="fa fa-history"></i> Riwayat Saldo Lokal (Legacy)
+                                <i class="fa fa-credit-card"></i> Data Saldo
                             </h4>
                         </div>
                         <div class="modern-card-body">
-                            <div class="alert alert-light border small">
-                                Saldo utama sekarang diambil dari ZapUp. Riwayat lokal di bawah hanya data lama.
+                            <div class="d-flex justify-content-end align-items-center mb-3 flex-wrap">
+                                <div class="d-flex align-items-center">
+                                    <a href="<?=base_url('export_excel.php?page=saldo')?>" class="btn btn-success btn-sm mr-2">
+                                        <i class="fa fa-file-excel"></i> Excel
+                                    </a>
+                                    <a href="<?=base_url('export_pdf.php?page=saldo')?>" target="_blank" class="btn btn-danger btn-sm mr-2">
+                                        <i class="fa fa-file-pdf"></i> PDF
+                                    </a>
+                                    <button type="button" class="btn btn-primary btn-sm" data-toggle="modal"
+                                    data-target="#modaltambah"><i class="fa fa-plus"></i> Tambah</button>
+                                </div>
                             </div>
                             <div class="table-responsive">
                                 <table id="zero_config" class="table modern-table no-wrap">
@@ -95,20 +55,28 @@ if (function_exists('zapup_is_configured') && zapup_is_configured($koneksi)) {
                                             <th>Tanggal Deposit</th>
                                             <th>Jumlah Saldo</th>
                                             <th>Keterangan</th>
+                                            <th style="text-align: center;">Aksi</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         <?php
                                         $no = 1;
+                                        // Hanya tampilkan saldo positif (saldo negatif tidak lagi dibuat, hanya untuk membersihkan data lama)
                                         $sql = $koneksi->query("SELECT * FROM tb_saldo WHERE CAST(saldo AS DECIMAL(15,2)) > 0 ORDER BY tgl DESC");
-                                        while($sql && ($data = $sql->fetch_assoc())) {
+                                        while($data = $sql->fetch_assoc()) {
                                         $tgl = $data['tgl'];
+
                                         ?>
                                         <tr>
                                             <td><?=$no++.'.'?></td>
                                             <td><?=date('d/m/Y', strtotime($tgl));?></td>
                                             <td>Rp. <?=number_format($data['saldo'], 0, ",", ".");?></td>
                                             <td><?=htmlspecialchars($data['keterangan'] ?? '', ENT_QUOTES, 'UTF-8');?></td>
+                                            <td align="center">
+                                                <a data-toggle="modal"
+                                                    data-target="#modaledit<?=$data['id_saldo']; ?>"><button
+                                                    class="btn btn-warning btn-sm text-white" title="Edit"><i class="fa fa-edit"></i></button></a>
+                                            </td>
                                         </tr>
                                         <?php
                                         }?>
@@ -120,6 +88,43 @@ if (function_exists('zapup_is_configured') && zapup_is_configured($koneksi)) {
                 </div>
             </div>
         </div>
-        <?php include_once('../footer.php'); ?>
+        <?php
+        include_once('../footer.php');
+        ?>
+
+        <script>
+        </script>
+
+        <?php
+        // Tampilkan pesan hapus multiple jika ada
+        if (isset($_SESSION['hapus_message'])) {
+            $hapus_message = $_SESSION['hapus_message'];
+            $hapus_success = isset($_SESSION['hapus_success']) ? $_SESSION['hapus_success'] : false;
+            unset($_SESSION['hapus_message']);
+            unset($_SESSION['hapus_success']);
+            ?>
+            <script>
+                $(document).ready(function() {
+                    if (typeof Swal !== 'undefined') {
+                        Swal.fire({
+                            icon: '<?=$hapus_success ? 'success' : 'error'?>',
+                            title: '<?=$hapus_success ? 'Berhasil' : 'Gagal'?>',
+                            text: '<?=addslashes($hapus_message)?>',
+                            timer: 3000,
+                            timerProgressBar: true,
+                            showConfirmButton: false
+                        });
+                    } else {
+                        alert('<?=addslashes($hapus_message)?>');
+                    }
+                });
+            </script>
+            <?php
+        }
+        ?>
     </body>
 </html>
+<?php
+include"modal_tambah.php";
+include"modal_edit.php";
+?>

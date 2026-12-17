@@ -5,7 +5,6 @@ include_once('../header.php');
 require_once '../libs/log_activity.php';
 require_once '../libs/saldo_helper.php';
 require_once '../libs/transaksi_cleanup.php';
-require_once '../libs/zapup_helper.php';
 
 // Jalankan auto cleanup transaksi lama (maksimal 1 kali per hari)
 // Cleanup akan berjalan secara otomatis saat dashboard diakses
@@ -16,47 +15,11 @@ $data_pelanggan = $koneksi->query("SELECT * FROM pelanggan");
 $jumlah_pelanggan = $data_pelanggan->num_rows;
 $data_transaksi = $koneksi->query("SELECT * FROM transaksi");
 $jumlah_transaksi = $data_transaksi->num_rows;
-$jumlah_jenisbayar = 0; // legacy (jenis bayar dihapus)
+$data_jenisbayar = $koneksi->query("SELECT * FROM tb_jenisbayar");
+$jumlah_jenisbayar = $data_jenisbayar->num_rows;
 
-// Hitung total saldo: utamakan ZapUp
-$saldo_source = 'Lokal';
+// Hitung total saldo menggunakan fungsi helper (SUM semua saldo termasuk yang negatif)
 $total_saldo = get_total_saldo($koneksi);
-if (function_exists('zapup_is_configured') && zapup_is_configured($koneksi)) {
-    $bal = zapup_get_balance($koneksi);
-    if ($bal['success'] && isset($bal['data']['balance'])) {
-        $total_saldo = (float)$bal['data']['balance'];
-        $saldo_source = 'ZapUp';
-    }
-}
-
-// Keuntungan (aman jika kolom ZapUp belum ada di DB)
-$total_profit = 0;
-$total_modal = 0;
-$cek = $koneksi->query("SHOW COLUMNS FROM transaksi LIKE 'harga_modal'");
-$has_modal_col = $cek && $cek->num_rows > 0;
-$cek = $koneksi->query("SHOW COLUMNS FROM transaksi LIKE 'zapup_price'");
-$has_zprice_col = $cek && $cek->num_rows > 0;
-$cek = $koneksi->query("SHOW COLUMNS FROM transaksi LIKE 'zapup_status'");
-$has_zstatus_col = $cek && $cek->num_rows > 0;
-
-$modal_expr = $has_modal_col ? 'harga_modal' : ($has_zprice_col ? 'zapup_price' : 'NULL');
-$price_expr = $has_zprice_col ? 'zapup_price' : 'NULL';
-$profit_expr = ($has_modal_col || $has_zprice_col)
-    ? "SUM(CAST(harga AS DECIMAL(15,2)) - COALESCE($modal_expr, $price_expr, CAST(harga AS DECIMAL(15,2))))"
-    : "0";
-$modal_sum_expr = ($has_modal_col || $has_zprice_col)
-    ? "SUM(COALESCE($modal_expr, $price_expr, 0))"
-    : "0";
-$where_profit = "status='Lunas'";
-if ($has_zstatus_col) {
-    $where_profit .= " AND (zapup_status IS NULL OR zapup_status='' OR zapup_status='success')";
-}
-$profit_query = $koneksi->query("SELECT $profit_expr as profit, $modal_sum_expr as modal FROM transaksi WHERE $where_profit");
-if ($profit_query) {
-    $profit_stats = $profit_query->fetch_assoc();
-    $total_profit = (float)($profit_stats['profit'] ?? 0);
-    $total_modal = (float)($profit_stats['modal'] ?? 0);
-}
 
 // Data untuk grafik transaksi per bulan (12 bulan terakhir / 1 tahun)
 $bulan_ina = ['', 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
@@ -429,12 +392,11 @@ $total_pendapatan_bulan_ini = $pendapatan_bulan_ini['total'] ?: 0;
                         <div class="card-body">
                             <div class="row no-gutters align-items-center justify-content-between w-100">
                                 <div class="col mr-2">
-                                    <div class="stat-label">Keuntungan</div>
-                                    <div class="stat-value">Rp <?=number_format($total_profit, 0, ',', '.')?></div>
-                                    <div class="stat-status">Modal: Rp <?=number_format($total_modal, 0, ',', '.')?></div>
+                                    <div class="stat-label">Jenis Pembayaran</div>
+                                    <div class="stat-value"><?=$jumlah_jenisbayar?></div>
                                 </div>
                                 <div class="col-auto">
-                                    <i class="fa fa-chart-line stat-icon"></i>
+                                    <i class="fa fa-credit-card stat-icon"></i>
                                 </div>
                             </div>
                         </div>
@@ -462,7 +424,7 @@ $total_pendapatan_bulan_ini = $pendapatan_bulan_ini['total'] ?: 0;
                         <div class="card-body">
                             <div class="row no-gutters align-items-center justify-content-between w-100">
                                 <div class="col mr-2">
-                                    <div class="stat-label">Saldo (<?=$saldo_source?>)</div>
+                                    <div class="stat-label">Saldo Akhir</div>
                                     <div class="stat-value">Rp <?=number_format($total_saldo, 0, ',', '.')?></div>
                                     <div class="stat-status">
                                         <i class="fa fa-<?=$total_saldo < 0 ? 'exclamation-triangle' : ($total_saldo < 100000 ? 'exclamation-circle' : 'check-circle')?>"></i>
