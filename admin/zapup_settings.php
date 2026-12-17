@@ -39,7 +39,8 @@ if (isset($_POST['test_koneksi']) && empty($errors)) {
     } else {
         $detail = $res['error'] ?? 'Unknown error';
         $http = isset($res['http_code']) ? ' (HTTP ' . $res['http_code'] . ')' : '';
-        $errors[] = 'Tes koneksi gagal' . $http . ': ' . $detail;
+        $called = !empty($res['url']) ? ' [' . $res['url'] . ']' : '';
+        $errors[] = 'Tes koneksi gagal' . $http . ': ' . $detail . $called;
     }
 }
 

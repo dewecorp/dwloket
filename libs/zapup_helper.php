@@ -94,6 +94,7 @@ function zapup_http_request($method, $url, $api_key, $payload = null, $timeout =
             'error' => 'cURL error: ' . $error,
             'data' => null,
             'raw' => null,
+            'url' => $url,
         ];
     }
 
@@ -126,6 +127,7 @@ function zapup_http_request($method, $url, $api_key, $payload = null, $timeout =
         'data' => $api_data,
         'raw' => $decoded,
         'body' => $body,
+        'url' => $url,
     ];
 }
 
