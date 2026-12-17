@@ -36,12 +36,17 @@ $response = [
 ];
 
 foreach ($produk_list as $produk) {
+    $meta = function_exists('zapup_kategori_meta') ? zapup_kategori_meta($produk['kategori'] ?? '') : ['icon' => 'fa-box', 'color' => '#6b7280', 'bg' => '#f3f4f6'];
     $response['produk'][] = [
         'id_produk' => $produk['id_produk'] ?? $produk['kode'] ?? '',
         'kode' => $produk['kode'] ?? '',
         'keterangan' => $produk['keterangan'] ?? $produk['produk'] ?? '',
         'produk' => $produk['produk'] ?? '',
         'kategori' => $produk['kategori'] ?? '',
+        'kategori_api' => $produk['kategori_api'] ?? '',
+        'icon' => $meta['icon'],
+        'icon_color' => $meta['color'],
+        'icon_bg' => $meta['bg'],
         'provider' => $produk['provider'] ?? '',
         'harga' => (float)($produk['harga'] ?? 0),
         'id_bayar' => $produk['id_bayar'] ?? null,

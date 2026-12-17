@@ -200,18 +200,44 @@ $harga_display = isset($data['harga']) ? number_format((float)$data['harga'], 0,
         <style>
         .btn i, .btn i:before { color: #fff !important; }
         /* Kategori & Produk Grid Styles */
-        .kategori-card, .produk-grid-item {
-            cursor: pointer;
-            transition: all 0.3s;
+        /* Pemilih produk ala ZapUp */
+        .zp-cat-tabs { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 8px; }
+        .zp-cat-tab {
+            display: flex; align-items: center; gap: 8px; flex: 0 0 auto;
+            border: 1.5px solid #ead3dd; background: #fff; border-radius: 12px;
+            padding: 7px 12px 7px 8px; cursor: pointer; transition: all .15s;
         }
-        .kategori-card:hover, .produk-grid-item:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        .zp-cat-tab:hover { border-color: #c9245a; }
+        .zp-cat-tab.selected { border-color: #c9245a; background: #fff5f8; box-shadow: 0 4px 12px rgba(201,36,90,.12); }
+        .zp-cat-ico {
+            width: 32px; height: 32px; border-radius: 9px; flex: 0 0 32px;
+            display: inline-flex; align-items: center; justify-content: center; font-size: .85rem;
         }
-        .kategori-card.selected, .produk-grid-item.selected {
-            border-color: #28a745 !important;
-            background-color: #f0fff4;
+        .zp-cat-txt { display: flex; flex-direction: column; text-align: left; line-height: 1.15; }
+        .zp-cat-name { font-size: .78rem; font-weight: 700; color: #1f2937; white-space: nowrap; }
+        .zp-cat-count { font-size: .65rem; color: #6b7280; white-space: nowrap; }
+        .zp-provider-pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+        .zp-provider-pill {
+            flex: 0 0 auto; border: 1px solid #ead3dd; background: #fff; border-radius: 8px;
+            padding: 5px 10px; font-size: .74rem; font-weight: 600; color: #6b7280; cursor: pointer;
         }
+        .zp-provider-pill.selected { border-color: #c9245a; color: #c9245a; background: #fff5f8; }
+        .zp-produk-list { border: 1px solid #f0e1e7; border-radius: 12px; overflow: hidden; }
+        .zp-produk-row {
+            display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center;
+            padding: 9px 12px; border-bottom: 1px solid #f6e8ee; cursor: pointer; transition: background .12s;
+        }
+        .zp-produk-row:last-child { border-bottom: 0; }
+        .zp-produk-row:hover { background: #fff5f8; }
+        .zp-produk-row.selected { background: #f0fff4; box-shadow: inset 3px 0 0 #28a745; }
+        .zp-produk-row.is-off { background: #fafafa; opacity: .6; cursor: not-allowed; }
+        .zp-produk-name { font-size: .8rem; font-weight: 600; color: #111827; line-height: 1.25; }
+        .zp-produk-sub { font-size: .67rem; color: #6b7280; margin-top: 1px; }
+        .zp-produk-code { font-family: monospace; font-weight: 700; color: #374151; }
+        .zp-produk-price { font-size: .82rem; font-weight: 700; color: #047857; text-align: right; white-space: nowrap; }
+        .zp-produk-note { font-size: .62rem; font-weight: 600; text-align: right; }
+        .zp-produk-note.warn { color: #b45309; }
+        .zp-produk-note.off { color: #dc3545; }
         </style>
     </head>
     <body>
@@ -246,45 +272,54 @@ $harga_display = isset($data['harga']) ? number_format((float)$data['harga'], 0,
                             <form action="" method="POST" id="formEditTransaksi">
                                 <input type="hidden" name="id" value="<?=$data['id_transaksi']?>">
 
-                                <!-- Kategori Grid -->
-                                <div class="row mb-4" id="kategori-grid">
+                                <!-- Pilih Kategori Produk ala ZapUp -->
+                                <div class="mb-4">
+                                    <div class="d-flex align-items-center justify-content-between flex-wrap mb-2" style="gap:8px;">
+                                        <div>
+                                            <div class="font-weight-bold" style="font-size:.9rem;">Pilih Kategori Produk</div>
+                                            <div class="text-muted" style="font-size:.75rem;">Pilih kategori dulu, lalu cari / filter produk di dalamnya.</div>
+                                        </div>
+                                        <span id="zpKategoriInfo" class="badge badge-light"></span>
+                                    </div>
                                     <?php if (!empty($all_kategori)): ?>
-                                        <?php foreach ($all_kategori as $kategori): ?>
-                                        <div class="col-md-2 col-6 mb-3">
-                                            <div class="card kategori-card border text-center p-2" data-kategori="<?=htmlspecialchars($kategori['kategori'])?>">
-                                                <i class="fa fa-folder-open text-primary mb-1"></i>
-                                                <div style="font-size: 0.8rem; font-weight: 600;"><?=htmlspecialchars($kategori['kategori'])?></div>
-                                        <div class="text-muted" style="font-size: 0.65rem;"><?=(int)($kategori['jumlah_produk'] ?? 0)?> produk</div>
-                                            </div>
-                                        </div>
+                                    <div class="zp-cat-tabs" id="zpKategoriTabs">
+                                        <?php foreach ($all_kategori as $kategori): $meta = function_exists('zapup_kategori_meta') ? zapup_kategori_meta($kategori['kategori']) : ['icon' => 'fa-box', 'color' => '#6b7280', 'bg' => '#f3f4f6']; ?>
+                                        <button type="button" class="zp-cat-tab kategori-card" data-kategori="<?=htmlspecialchars($kategori['kategori'])?>">
+                                            <span class="zp-cat-ico" style="background:<?=$meta['bg']?>;color:<?=$meta['color']?>;"><i class="fa <?=$meta['icon']?>"></i></span>
+                                            <span class="zp-cat-txt">
+                                                <span class="zp-cat-name"><?=htmlspecialchars($kategori['kategori'])?></span>
+                                                <span class="zp-cat-count"><?=(int)($kategori['jumlah_produk'] ?? 0)?> produk</span>
+                                            </span>
+                                        </button>
                                         <?php endforeach; ?>
+                                    </div>
                                     <?php else: ?>
-                                        <div class="col-12">
-                                            <div class="alert alert-info text-center">
-                                                <i class="fa fa-info-circle"></i> Belum ada kategori produk. Silakan import produk terlebih dahulu.
-                                            </div>
-                                        </div>
+                                    <div class="alert alert-warning mb-0">Belum ada produk ZapUp. Pastikan setting ZapUp benar.</div>
                                     <?php endif; ?>
                                 </div>
 
-                                <!-- Produk Accordion (AJAX) -->
+                                <!-- Panel Produk (AJAX) -->
                                 <div id="produk-accordion-container" style="display: none;" class="mb-4">
-                                    <div class="modern-card border p-3">
-                                    <div class="d-flex align-items-center justify-content-between flex-wrap mb-2" style="gap:8px;">
-                                        <h6 class="mb-0">Pilih Produk <span id="produkKategoriLabel" class="text-muted" style="font-weight:400;"></span></h6>
-                                        <span id="produkCount" class="badge badge-light"></span>
-                                    </div>
-                                    <div class="row mb-2" id="produkToolbar">
-                                        <div class="col-md-7 mb-2 mb-md-0">
-                                            <input type="text" id="produkSearch" class="form-control form-control-sm" placeholder="Cari kode / nama produk...">
+                                    <div class="border rounded p-3 bg-white">
+                                        <div class="d-flex align-items-center justify-content-between flex-wrap mb-2" style="gap:8px;">
+                                            <h6 class="mb-0">Pilih Produk <span id="produkKategoriLabel" class="text-muted" style="font-weight:400;"></span></h6>
+                                            <span id="produkCount" class="badge badge-light"></span>
                                         </div>
-                                        <div class="col-md-5">
-                                            <select id="produkProvider" class="form-control form-control-sm">
-                                                <option value="">Semua Provider</option>
-                                            </select>
+                                        <div class="row mb-2" id="produkToolbar">
+                                            <div class="col-md-6 mb-2 mb-md-0">
+                                                <div class="input-group input-group-sm">
+                                                    <div class="input-group-prepend"><span class="input-group-text"><i class="fa fa-search"></i></span></div>
+                                                    <input type="text" id="produkSearch" class="form-control" placeholder="Cari kode / nama / provider produk...">
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="zp-provider-pills" id="produkProviderPills"></div>
+                                            </div>
                                         </div>
-                                    </div>
-                                    <div id="produkAccordion" class="row"></div>
+                                        <div id="produkAccordion" class="zp-produk-list"></div>
+                                        <div id="produkMore" class="text-center mt-2" style="display:none;">
+                                            <button type="button" class="btn btn-sm btn-outline-secondary" id="btnProdukMore">Tampilkan lebih banyak</button>
+                                        </div>
                                     </div>
                                 </div>
 
@@ -384,19 +419,21 @@ $harga_display = isset($data['harga']) ? number_format((float)$data['harga'], 0,
             return angka.replace(/\./g, '');
         }
 
-        function isPlnPrabayar(produk) {
+        function isPlnPrabayar(produk, kode) {
             var s = String(produk || '').toLowerCase();
-            if (s.indexOf('pasca') !== -1 || s.indexOf('taglist') !== -1) {
+            var k = String(kode || '').toLowerCase();
+            var all = s + ' ' + k;
+            if (all.indexOf('pasca') !== -1 || all.indexOf('taglist') !== -1 || all.indexOf('tagihan') !== -1) {
                 return false;
             }
-            if (s.indexOf('pln') === -1) {
+            if (all.indexOf('pln') === -1 && all.indexOf('listrik') === -1) {
                 return false;
             }
-            return s.indexOf('token') !== -1 || s.indexOf('prabayar') !== -1 || s.indexOf('prepaid') !== -1 || s.indexOf('pra') !== -1;
+            return all.indexOf('token') !== -1 || all.indexOf('prabayar') !== -1 || all.indexOf('prepaid') !== -1 || all.indexOf('pra') !== -1;
         }
 
         function setKetMode(produk, kode) {
-            var isToken = isPlnPrabayar(produk);
+            var isToken = isPlnPrabayar(produk, kode);
             $('#ketLabel').text(isToken ? 'Token' : 'Keterangan');
             $('#ketHelp').toggleClass('d-none', !isToken);
             if (isToken) {
@@ -416,12 +453,19 @@ $harga_display = isset($data['harga']) ? number_format((float)$data['harga'], 0,
             $('#formEditTransaksi')[0].reset();
             $('#produk-accordion-container').hide();
             $('.kategori-card').removeClass('selected');
-            setKetMode('', '');
+            $('#ketLabel').text('Keterangan');
+            $('#ketHelp').addClass('d-none');
+            $('#ket').removeAttr('inputmode').attr('placeholder', '');
         }
 
         jQuery(function($) {
+            const ZP_PAGE_SIZE = 40;
             const produkAccordionContainer = $('#produk-accordion-container');
             const produkAccordion = $('#produkAccordion');
+            let currentProdukList = [];
+            let currentKategori = '';
+            let currentProvider = '';
+            let showLimit = ZP_PAGE_SIZE;
 
             // Jika produk sudah terisi dan jenisnya PLN Pra Bayar, tampilkan mode Token
             // tetapi pertahankan nilai keterangan yang tersimpan (token) agar tidak hilang
@@ -432,117 +476,163 @@ $harga_display = isset($data['harga']) ? number_format((float)$data['harga'], 0,
                 $('#ket').attr('placeholder', 'Masukkan token PLN').attr('inputmode', 'numeric');
             }
 
-            $(document).on('click', '.kategori-card', function() {
-                $('.kategori-card').removeClass('selected');
-                $(this).addClass('selected');
-                const kategori = $(this).data('kategori');
-                loadProduk(kategori);
-            });
-
-            let currentProdukList = [];
-            let currentKategori = '';
-
             function escapeHtmlEdit(v) {
                 return String(v === null || v === undefined ? '' : v)
                     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
                     .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
             }
 
-            function populateProviderFilter(list) {
-                const sel = $('#produkProvider');
-                const current = sel.val() || '';
+            function populateProviderPills(list) {
                 const map = {};
                 list.forEach(function(p) {
                     const prov = String(p.provider || '').trim();
                     if (prov !== '') map[prov] = (map[prov] || 0) + 1;
                 });
                 const provs = Object.keys(map).sort();
-                let opts = '<option value="">Semua Provider</option>';
+                let html = '<button type="button" class="zp-provider-pill' + (currentProvider === '' ? ' selected' : '') + '" data-provider="">Semua</button>';
                 provs.forEach(function(prov) {
-                    opts += '<option value="' + escapeHtmlEdit(prov) + '">' + escapeHtmlEdit(prov) + ' (' + map[prov] + ')</option>';
+                    html += '<button type="button" class="zp-provider-pill' + (currentProvider.toLowerCase() === prov.toLowerCase() ? ' selected' : '') + '" data-provider="' + escapeHtmlEdit(prov) + '">' + escapeHtmlEdit(prov) + ' (' + map[prov] + ')</button>';
                 });
-                sel.html(opts);
-                if (current && map[current] !== undefined) sel.val(current);
-                sel.prop('disabled', provs.length === 0);
+                $('#produkProviderPills').html(html);
             }
 
             function renderProdukList() {
                 const q = ($('#produkSearch').val() || '').toLowerCase().trim();
-                const prov = $('#produkProvider').val() || '';
-                let html = '';
-                let shown = 0;
-                currentProdukList.forEach(function(p) {
+                const prov = currentProvider.toLowerCase();
+                const filtered = currentProdukList.filter(function(p) {
                     const nama = String(p.produk || p.keterangan || '');
                     const kode = String(p.kode || '');
                     const provider = String(p.provider || '').trim();
                     const kat = String(p.kategori || '').trim();
-                    if (prov && provider.toLowerCase() !== prov.toLowerCase()) return;
-                    const hay = (kode + ' ' + nama + ' ' + provider + ' ' + kat).toLowerCase();
-                    if (q && hay.indexOf(q) === -1) return;
-                    shown++;
+                    const sub = String(p.kategori_api || '').trim();
+                    if (prov && provider.toLowerCase() !== prov) return false;
+                    if (!q) return true;
+                    const hay = (kode + ' ' + nama + ' ' + provider + ' ' + kat + ' ' + sub).toLowerCase();
+                    return hay.indexOf(q) !== -1;
+                });
+                let html = '';
+                filtered.slice(0, showLimit).forEach(function(p) {
+                    const nama = String(p.produk || p.keterangan || '');
+                    const kode = String(p.kode || '');
+                    const provider = String(p.provider || '').trim();
+                    const sub = String(p.kategori_api || '').trim();
+                    const available = p.is_available ? '1' : '0';
+                    const note = [];
+                    if (p.is_open_amount) note.push('<div class="zp-produk-note">Nominal bebas</div>');
+                    if (p.need_inquiry) note.push('<div class="zp-produk-note warn">Perlu cek nama</div>');
+                    if (available === '0') note.push('<div class="zp-produk-note off">Tidak tersedia</div>');
+                    const subParts = [];
+                    if (kode) subParts.push('<span class="zp-produk-code">' + escapeHtmlEdit(kode) + '</span>');
+                    if (provider) subParts.push(escapeHtmlEdit(provider));
+                    if (sub) subParts.push(escapeHtmlEdit(sub));
                     html += `
-                        <div class="col-md-3 col-6 mb-2">
-                            <div class="card produk-grid-item border p-2" data-kode="${escapeHtmlEdit(kode)}" data-harga="${p.harga}" data-produk="${escapeHtmlEdit(nama)}">
-                                <div class="d-flex justify-content-between align-items-start" style="gap:4px;">
-                                    <div style="font-size: 0.75rem; font-weight: 700;">${escapeHtmlEdit(kode)}</div>
-                                    ${provider ? '<span class="badge badge-light" style="font-size:0.6rem;">' + escapeHtmlEdit(provider) + '</span>' : ''}
+                        <div class="produk-grid-item zp-produk-row${available === '0' ? ' is-off' : ''}"
+                             data-kode="${escapeHtmlEdit(kode)}"
+                             data-harga="${p.harga}"
+                             data-produk="${escapeHtmlEdit(nama)}"
+                             data-available="${available}">
+                            <div class="d-flex align-items-start" style="gap:8px;">
+                                <span class="zp-cat-ico" style="width:26px;height:26px;flex:0 0 26px;font-size:.7rem;background:${escapeHtmlEdit(p.icon_bg || '#f3f4f6')};color:${escapeHtmlEdit(p.icon_color || '#6b7280')};"><i class="fa ${escapeHtmlEdit(p.icon || 'fa-box')}"></i></span>
+                                <div>
+                                    <div class="zp-produk-name">${escapeHtmlEdit(nama)}</div>
+                                    <div class="zp-produk-sub">${subParts.join(' &bull; ')}</div>
                                 </div>
-                                <div style="font-size: 0.72rem; line-height:1.2; margin-top:2px;">${escapeHtmlEdit(nama)}</div>
-                                <div class="text-success" style="font-size: 0.7rem; font-weight:600;">Rp ${parseInt(p.harga || 0).toLocaleString('id-ID')}</div>
+                            </div>
+                            <div>
+                                <div class="zp-produk-price">Rp ${parseInt(p.harga || 0).toLocaleString('id-ID')}</div>
+                                ${note.join('')}
                             </div>
                         </div>`;
                 });
-                produkAccordion.html(html || '<div class="col-12 text-center text-muted">Produk tidak ditemukan</div>');
-                $('#produkCount').text(shown + ' produk');
+                produkAccordion.html(html || '<div class="text-center text-muted p-3">Produk tidak ditemukan</div>');
+                const shown = Math.min(showLimit, filtered.length);
+                $('#produkCount').text(filtered.length ? (shown + ' dari ' + filtered.length + ' produk') : '0 produk');
+                $('#produkMore').toggle(filtered.length > showLimit);
+            }
+
+            function applyProdukFilter() {
+                showLimit = ZP_PAGE_SIZE;
+                renderProdukList();
             }
 
             function loadProduk(kategori) {
                 currentKategori = kategori || '';
+                currentProvider = '';
+                showLimit = ZP_PAGE_SIZE;
                 $('#produkKategoriLabel').text(currentKategori ? '(' + currentKategori + ')' : '');
+                $('#zpKategoriInfo').text(currentKategori ? 'Kategori: ' + currentKategori : '');
                 produkAccordionContainer.show();
-                produkAccordion.html('<div class="col-12 text-center">Memuat...</div>');
+                produkAccordion.html('<div class="text-center text-muted p-3">Memuat produk...</div>');
                 $('#produkSearch').val('');
-                $('#produkProvider').html('<option value="">Semua Provider</option>').prop('disabled', true);
+                $('#produkProviderPills').html('');
+                $('#produkMore').hide();
                 $.getJSON('<?=base_url('transaksi/get_produk.php')?>', { kategori: kategori }, function(data) {
                     if (data.success) {
                         currentProdukList = data.produk || [];
-                        populateProviderFilter(currentProdukList);
+                        populateProviderPills(currentProdukList);
                         renderProdukList();
                     } else {
                         currentProdukList = [];
-                        produkAccordion.html('<div class="col-12 text-center text-danger">Gagal memuat produk</div>');
+                        produkAccordion.html('<div class="text-center text-danger p-3">Gagal memuat produk</div>');
                         $('#produkCount').text('');
                     }
                 }).fail(function() {
                     currentProdukList = [];
-                    produkAccordion.html('<div class="col-12 text-center text-danger">Gagal memuat produk ZapUp</div>');
+                    produkAccordion.html('<div class="text-center text-danger p-3">Gagal memuat produk ZapUp</div>');
                     $('#produkCount').text('');
                 });
             }
 
-            $(document).on('input', '#produkSearch', renderProdukList);
-            $(document).on('change', '#produkProvider', renderProdukList);
+            $(document).on('click', '.kategori-card', function() {
+                $('.kategori-card').removeClass('selected');
+                $(this).addClass('selected');
+                loadProduk($(this).data('kategori'));
+            });
+
+            $(document).on('input', '#produkSearch', applyProdukFilter);
+            $(document).on('keydown', '#produkSearch', function(e) { if (e.key === 'Enter') e.preventDefault(); });
+            $(document).on('click', '.zp-provider-pill', function() {
+                currentProvider = String($(this).data('provider') || '');
+                $('.zp-provider-pill').removeClass('selected');
+                $(this).addClass('selected');
+                applyProdukFilter();
+            });
+            $(document).on('click', '#btnProdukMore', function() {
+                showLimit += ZP_PAGE_SIZE;
+                renderProdukList();
+            });
 
             $(document).on('click', '.produk-grid-item', function() {
+                if ($(this).data('available') == '0') {
+                    if (typeof Swal !== 'undefined') Swal.fire({icon:'warning', title:'Produk tidak tersedia', text:'Produk ini sedang gangguan / tidak tersedia.'});
+                    return;
+                }
                 $('.produk-grid-item').removeClass('selected');
                 $(this).addClass('selected');
                 $('#harga').val(formatRupiah(String($(this).data('harga'))));
                 $('#produk').val($(this).data('produk'));
                 const produkTerpilih = $(this).data('produk') || '';
                 const kodeTerpilih = $(this).data('kode') || '';
-                if (isPlnPrabayar(produkTerpilih)) {
+                if (isPlnPrabayar(produkTerpilih, kodeTerpilih)) {
                     // Mode token: label/placeholder diset, nilai keterangan (token) tetap dipertahankan
                     $('#ketLabel').text('Token');
                     $('#ketHelp').removeClass('d-none');
                     $('#ket').attr('placeholder', 'Masukkan token PLN').attr('inputmode', 'numeric');
-                } else if (!$('#ket').val() || $('#ket').val().trim() === '') {
-                    setKetMode(produkTerpilih, kodeTerpilih);
                 } else {
                     $('#ketLabel').text('Keterangan');
                     $('#ketHelp').addClass('d-none');
                     $('#ket').removeAttr('inputmode').attr('placeholder', '');
+                    const curKet = ($('#ket').val() || '').trim();
+                    // Ganti keterangan format lama "KODE - NAMA" saja; token/nilai bebas dipertahankan
+                    if (curKet === '' || /^[A-Z0-9]+\s*-\s*.+$/i.test(curKet)) {
+                        $('#ket').val(kodeTerpilih ? kodeTerpilih + ' - ' + produkTerpilih : '');
+                    }
                 }
             });
+
+            // Muat kategori pertama otomatis supaya langsung bisa memilih produk
+            const firstKategori = $('#zpKategoriTabs .kategori-card').first();
+            if (firstKategori.length) firstKategori.trigger('click');
 
             $(document).on('input', '.input-rupiah', function() {
                 var raw = $(this).val().replace(/[^0-9]/g, '');
