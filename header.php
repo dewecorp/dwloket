@@ -568,10 +568,10 @@ if ($id > 0) {
                                     class="hide-menu">Pelanggan</span>
                             </a>
                         </li>
-                        <li class="sidebar-item<?=$current_dir === 'jenisbayar' ? ' active' : ''?>">
-                            <a class="sidebar-link sidebar-link<?=$current_dir === 'jenisbayar' ? ' active' : ''?>" href="<?=base_url('jenisbayar/jenis_bayar.php')?>"
-                                aria-expanded="false"><i data-feather="dollar-sign" class="feather-icon"></i><span
-                                    class="hide-menu">Jenis Pembayaran</span>
+                        <li class="sidebar-item<?=$current_dir === 'admin' && basename($_SERVER['SCRIPT_NAME'] ?? '') === 'zapup_produk.php' ? ' active' : ''?>">
+                            <a class="sidebar-link sidebar-link<?=$current_dir === 'admin' && basename($_SERVER['SCRIPT_NAME'] ?? '') === 'zapup_produk.php' ? ' active' : ''?>" href="<?=base_url('admin/zapup_produk.php')?>"
+                                aria-expanded="false"><i data-feather="package" class="feather-icon"></i><span
+                                    class="hide-menu">Produk ZapUp</span>
                             </a>
                         </li>
                         <li class="sidebar-item<?=$current_dir === 'saldo' ? ' active' : ''?>">
@@ -591,8 +591,14 @@ if ($id > 0) {
                             <span class="hide-menu">Extra</span>
                         </li>
                         <?php if (isset($_SESSION['level']) && $_SESSION['level'] == 'admin'): ?>
-                        <li class="sidebar-item<?=$current_dir === 'admin' ? ' active' : ''?>">
-                            <a class="sidebar-link sidebar-link<?=$current_dir === 'admin' ? ' active' : ''?>" href="<?=base_url('admin/backup.php')?>"
+                        <li class="sidebar-item<?=$current_dir === 'admin' && basename($_SERVER['SCRIPT_NAME'] ?? '') === 'zapup_settings.php' ? ' active' : ''?>">
+                            <a class="sidebar-link sidebar-link<?=$current_dir === 'admin' && basename($_SERVER['SCRIPT_NAME'] ?? '') === 'zapup_settings.php' ? ' active' : ''?>" href="<?=base_url('admin/zapup_settings.php')?>"
+                                aria-expanded="false"><i data-feather="settings" class="feather-icon"></i><span
+                                    class="hide-menu">Pengaturan ZapUp</span>
+                            </a>
+                        </li>
+                        <li class="sidebar-item<?=$current_dir === 'admin' && basename($_SERVER['SCRIPT_NAME'] ?? '') === 'backup.php' ? ' active' : ''?>">
+                            <a class="sidebar-link sidebar-link<?=$current_dir === 'admin' && basename($_SERVER['SCRIPT_NAME'] ?? '') === 'backup.php' ? ' active' : ''?>" href="<?=base_url('admin/backup.php')?>"
                                 aria-expanded="false"><i data-feather="database" class="feather-icon"></i><span
                                     class="hide-menu">Backup & Restore</span>
                             </a>

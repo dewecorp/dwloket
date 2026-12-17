@@ -8,9 +8,8 @@ $id = isset($_GET['id']) ? trim((string) $_GET['id']) : '';
 $data = null;
 
 if ($id !== '') {
-    $stmt = $koneksi->prepare("SELECT transaksi.*, tb_jenisbayar.jenis_bayar
+    $stmt = $koneksi->prepare("SELECT transaksi.*
         FROM transaksi
-        JOIN tb_jenisbayar ON transaksi.id_bayar = tb_jenisbayar.id_bayar
         WHERE transaksi.id_transaksi = ? LIMIT 1");
     if ($stmt) {
         $stmt->bind_param('s', $id);
@@ -29,9 +28,14 @@ if (!$data) {
 
 $status = ($data['status'] == 'Lunas') ? "Lunas" : "Belum Bayar";
 $tgl = $data['tgl'];
-$produk_display = !empty($data['produk']) ? $data['produk'] : (!empty($data['jenis_bayar']) ? $data['jenis_bayar'] : '-');
+$produk_display = !empty($data['produk']) ? $data['produk'] : '-';
 $struk_actions = build_struk_actions($data, $produk_display);
 $ket_label = struk_ket_label($produk_display, (string) ($data['ket'] ?? ''));
+$zapup_status = $data['zapup_status'] ?? '';
+$zapup_ref = $data['zapup_ref_id'] ?? '';
+$zapup_order = $data['zapup_order_no'] ?? '';
+$zapup_sn = $data['zapup_sn'] ?? '';
+$zapup_price = $data['zapup_price'] ?? '';
 $struk_actions['toolbar'] = false;
 $struk_actions['printUrl'] = base_url('cetak_kecil.php?id=' . rawurlencode((string) $data['id_transaksi']) . '&print=0');
 $struk_actions['shareUrl'] = $struk_actions['printUrl'];
@@ -236,12 +240,15 @@ $struk_actions['shareUrl'] = $struk_actions['printUrl'];
                         </div>
                         <div class="detail-item">
                             <div class="detail-label">
-                                <i class="fa fa-credit-card"></i> Jenis Pembayaran
+                                <i class="fa fa-box"></i> Produk
                             </div>
                             <div class="detail-value">
                                 <span class="badge badge-info" style="padding: 8px 15px; font-size: 0.9rem;">
-                                    <?=htmlspecialchars($data['jenis_bayar'])?>
+                                    <?=htmlspecialchars($produk_display)?>
                                 </span>
+                                <?php if (!empty($data['produk_kode'])): ?>
+                                    <small class="text-muted ml-2">Kode: <?=htmlspecialchars($data['produk_kode'])?></small>
+                                <?php endif; ?>
                             </div>
                         </div>
                         <div class="detail-item">
@@ -264,6 +271,20 @@ $struk_actions['shareUrl'] = $struk_actions['printUrl'];
                                 </div>
                             </div>
                         </div>
+                        <?php if (!empty($zapup_ref) || !empty($zapup_status) || !empty($zapup_sn)): ?>
+                        <div class="detail-item">
+                            <div class="detail-label">
+                                <i class="fa fa-plug"></i> Status ZapUp
+                            </div>
+                            <div class="detail-value">
+                                <div class="mb-1"><strong>Status:</strong> <?=htmlspecialchars($zapup_status ?: '-')?></div>
+                                <div class="mb-1"><strong>Ref ID:</strong> <code><?=htmlspecialchars($zapup_ref ?: '-')?></code></div>
+                                <div class="mb-1"><strong>Order No:</strong> <?=htmlspecialchars($zapup_order ?: '-')?></div>
+                                <div class="mb-1"><strong>SN/Token:</strong> <?=htmlspecialchars($zapup_sn ?: '-')?></div>
+                                <div class="mb-1"><strong>Harga Modal (ZapUp):</strong> <?=($zapup_price !== '' && $zapup_price !== null) ? 'Rp '.number_format((float)$zapup_price,0,',','.') : '-'?></div>
+                            </div>
+                        </div>
+                        <?php endif; ?>
                     </div>
                     <div class="action-buttons">
                         <h6 class="mb-3">

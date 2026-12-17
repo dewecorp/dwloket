@@ -6,76 +6,157 @@ $page_title = 'Transaksi';
 include_once('../config/config.php');
 require_once '../libs/saldo_helper.php';
 require_once '../libs/produk_helper.php';
+require_once '../libs/zapup_helper.php';
 
-// --- LOGIKA TAMBAH TRANSAKSI (DARI TAMBAH.PHP) ---
+// --- LOGIKA TAMBAH TRANSAKSI ---
 if (isset($_POST['simpan'])) {
-    $tgl    = isset($_POST['tgl']) ? trim($_POST['tgl']) : '';
-    $idpel  = isset($_POST['idpel']) ? trim($_POST['idpel']) : '';
-    $nama   = isset($_POST['nama']) ? trim($_POST['nama']) : '';
-    $produk = isset($_POST['produk']) ? trim($_POST['produk']) : '';
-    $harga  = isset($_POST['harga']) ? trim($_POST['harga']) : '';
-    $harga  = str_replace('.', '', $harga);
-    $status = isset($_POST['status']) ? trim($_POST['status']) : '';
-    $ket    = isset($_POST['ket']) ? trim($_POST['ket']) : '';
+    $tgl         = isset($_POST['tgl']) ? trim($_POST['tgl']) : '';
+    $idpel       = isset($_POST['idpel']) ? trim($_POST['idpel']) : '';
+    $nama        = isset($_POST['nama']) ? trim($_POST['nama']) : '';
+    $produk      = isset($_POST['produk']) ? trim($_POST['produk']) : '';
+    $produk_kode = isset($_POST['produk_kode']) ? trim($_POST['produk_kode']) : '';
+    $harga       = isset($_POST['harga']) ? trim($_POST['harga']) : '';
+    $harga       = str_replace('.', '', $harga);
+    $status      = isset($_POST['status']) ? trim($_POST['status']) : 'Belum';
+    $ket         = isset($_POST['ket']) ? trim($_POST['ket']) : '';
+    $amount      = isset($_POST['amount']) ? trim(str_replace('.', '', (string)$_POST['amount'])) : '';
 
-    // Validasi input
     $error_msg = '';
     if (empty($tgl)) {
         $error_msg = 'Tanggal transaksi belum diisi.';
     } elseif (empty($idpel)) {
-        $error_msg = 'ID pelanggan belum diisi.';
+        $error_msg = 'ID pelanggan / nomor tujuan belum diisi.';
     } elseif (empty($nama)) {
         $error_msg = 'Nama pelanggan belum diisi.';
     } elseif (empty($harga) || floatval($harga) <= 0) {
         $error_msg = 'Harga tidak valid atau belum diisi.';
     }
 
+    // Info produk ZapUp (untuk modal/keuntungan & validasi)
+    $produk_info = null;
+    if (empty($error_msg) && $produk_kode !== '') {
+        $produk_info = getProdukByKode($produk_kode);
+    }
+
+    // Jika ZapUp terkonfigurasi dan ada produk_kode, buat transaksi ke ZapUp
+    $zapup_ref_id = null;
+    $zapup_order_no = null;
+    $zapup_status = null;
+    $zapup_sn = null;
+    $zapup_price = null;
+    $harga_modal = null;
+
+    if (empty($error_msg) && $produk_kode !== '' && function_exists('zapup_is_configured') && zapup_is_configured($koneksi)) {
+        $zapup_ref_id = zapup_generate_ref_id('DW');
+        $amount_val = ($amount !== '' && floatval($amount) > 0) ? floatval($amount) : null;
+        $max_price_val = floatval($harga) > 0 ? floatval($harga) : null;
+
+        $zapup_res = zapup_create_transaction($koneksi, $produk_kode, $idpel, $zapup_ref_id, $amount_val, $max_price_val);
+        if ($zapup_res['success'] && is_array($zapup_res['data'])) {
+            $zd = $zapup_res['data'];
+            $zapup_ref_id = $zd['ref_id'] ?? $zapup_ref_id;
+            $zapup_order_no = $zd['order_no'] ?? null;
+            $zapup_status = $zd['status'] ?? null;
+            $zapup_sn = $zd['sn'] ?? null;
+            $zapup_price = isset($zd['price']) ? (float)$zd['price'] : null;
+            $harga_modal = $zapup_price;
+
+            $map = zapup_map_status($zapup_status);
+            $status = $map['status'];
+            if (!in_array($status, ['Lunas', 'Belum'])) $status = 'Belum';
+
+            if (($zapup_status === 'success') && !empty($zapup_sn) && empty($ket)) {
+                $ket = (string)$zapup_sn;
+            }
+        } else {
+            $error_msg = 'Gagal membuat transaksi ZapUp: ' . ($zapup_res['error'] ?? 'Unknown error');
+        }
+    }
+
+    // Jika produk dipilih dari zapup dan harga_modal belum ada, pakai harga produk sebagai modal referensi
+    if (empty($error_msg) && $harga_modal === null && $produk_info) {
+        $harga_modal = isset($produk_info['harga']) ? (float)$produk_info['harga'] : null;
+    }
+
     if (empty($error_msg)) {
         $harga = floatval($harga);
-        $default_query = $koneksi->query("SELECT id_bayar FROM tb_jenisbayar ORDER BY id_bayar ASC LIMIT 1");
-        $id_bayar_default = 1;
-        if ($default_query && $default_query->num_rows > 0) {
-            $default_row = $default_query->fetch_assoc();
-            $id_bayar_default = intval($default_row['id_bayar']);
-        }
 
         $check_column = $koneksi->query("SHOW COLUMNS FROM transaksi LIKE 'produk'");
         $has_produk_column = ($check_column && $check_column->num_rows > 0);
         $produk_val = !empty($produk) ? $produk : null;
         $ket_val = !empty($ket) ? $ket : '';
 
-        if ($has_produk_column) {
-            $query = "INSERT INTO transaksi (tgl, idpel, nama, produk, id_bayar, harga, status, ket) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
-            $stmt = $koneksi->prepare($query);
-            $stmt->bind_param("ssssidss", $tgl, $idpel, $nama, $produk_val, $id_bayar_default, $harga, $status, $ket_val);
-        } else {
-            $query = "INSERT INTO transaksi (tgl, idpel, nama, id_bayar, harga, status, ket) VALUES (?, ?, ?, ?, ?, ?)";
-            $stmt = $koneksi->prepare($query);
-            $stmt->bind_param("sssidss", $tgl, $idpel, $nama, $id_bayar_default, $harga, $status, $ket_val);
-        }
+        $cols = [];
+        $placeholders = [];
+        $types = '';
+        $vals = [];
 
-        if ($stmt->execute()) {
-            $id_transaksi = $koneksi->insert_id;
-            require_once '../libs/log_activity.php';
-            @log_activity('create', 'transaksi', 'Menambah transaksi: ' . $nama . ' (ID: ' . $idpel . ')');
-
-            $ket_saldo = 'Transaksi: ' . $nama . ' (ID: ' . $idpel . ')';
-            if (!empty($produk)) $ket_saldo .= ' - ' . $produk;
-            $saldo_result = proses_saldo_transaksi($koneksi, $status, $harga, $ket_saldo, $id_transaksi);
-
-            if ($saldo_result['success']) {
-                $_SESSION['success_message'] = 'Transaksi berhasil ditambahkan';
-            } else {
-                $_SESSION['success_message'] = 'Transaksi berhasil ditambahkan. ' . $saldo_result['message'];
-                $_SESSION['success_type'] = 'warning';
+        $add = function($col, $type, $val) use (&$cols,&$placeholders,&$types,&$vals,$koneksi) {
+            $check = $koneksi->query("SHOW COLUMNS FROM transaksi LIKE '".$koneksi->real_escape_string($col)."'");
+            if ($check && $check->num_rows > 0) {
+                $cols[] = $col;
+                $placeholders[] = '?';
+                $types .= $type;
+                $vals[] = $val;
+                return true;
             }
+            return false;
+        };
 
-            // REDIRECT HARUS SEBELUM ADA OUTPUT HTML
-            header('Location: ' . base_url('transaksi/detail_transaksi.php?id=' . $id_transaksi));
-            ob_end_clean(); // Bersihkan buffer sebelum exit
-            exit();
+        $add('tgl','s',$tgl);
+        $add('idpel','s',$idpel);
+        $add('nama','s',$nama);
+        if ($has_produk_column) $add('produk','s',$produk_val);
+        $add('produk_kode','s', ($produk_kode !== '' ? $produk_kode : null));
+        $add('id_bayar','i', null);
+        $add('harga','s', (string)$harga);
+        $add('status','s',$status);
+        $add('ket','s',$ket_val);
+        $add('zapup_ref_id','s',$zapup_ref_id);
+        $add('zapup_order_no','s',$zapup_order_no);
+        $add('zapup_status','s',$zapup_status);
+        $add('zapup_sn','s',$zapup_sn);
+        $add('zapup_price','d', $zapup_price !== null ? (float)$zapup_price : null);
+        $add('harga_modal','d', $harga_modal !== null ? (float)$harga_modal : null);
+
+        $query = "INSERT INTO transaksi (" . implode(',', $cols) . ") VALUES (" . implode(',', $placeholders) . ")";
+        $stmt = $koneksi->prepare($query);
+        if (!$stmt) {
+            $post_error_msg = 'Gagal menyiapkan query: ' . $koneksi->error;
         } else {
-            $post_error_msg = 'Gagal menyimpan transaksi: ' . mysqli_error($koneksi);
+            $bind_names = [];
+            $bind_names[] = $types;
+            for ($i=0; $i<count($vals); $i++) { $bind_name = 'b'.$i; $bind_name = $vals[$i]; $bind_names[] = &$bind_name; }
+            call_user_func_array([$stmt, 'bind_param'], $bind_names);
+
+            if ($stmt->execute()) {
+                $id_transaksi = $koneksi->insert_id;
+                require_once '../libs/log_activity.php';
+                @log_activity('create', 'transaksi', 'Menambah transaksi: ' . $nama . ' (ID: ' . $idpel . ')' . ($zapup_order_no ? ' ZapUp:'.$zapup_order_no : ''));
+
+                if (!($produk_kode !== '' && function_exists('zapup_is_configured') && zapup_is_configured($koneksi))) {
+                    $ket_saldo = 'Transaksi: ' . $nama . ' (ID: ' . $idpel . ')';
+                    if (!empty($produk)) $ket_saldo .= ' - ' . $produk;
+                    $saldo_result = proses_saldo_transaksi($koneksi, $status, $harga, $ket_saldo, $id_transaksi);
+                    if (!($saldo_result['success'] ?? true)) {
+                        $_SESSION['success_type'] = 'warning';
+                        $_SESSION['success_message'] = 'Transaksi berhasil ditambahkan. ' . ($saldo_result['message'] ?? '');
+                    } else {
+                        $_SESSION['success_message'] = 'Transaksi berhasil ditambahkan';
+                    }
+                } else {
+                    $msg = 'Transaksi berhasil dikirim ke ZapUp';
+                    if ($zapup_status) $msg .= ' (status: ' . $zapup_status . ')';
+                    if ($zapup_order_no) $msg .= ' [' . $zapup_order_no . ']';
+                    $_SESSION['success_message'] = $msg;
+                }
+
+                header('Location: ' . base_url('transaksi/detail_transaksi.php?id=' . $id_transaksi));
+                ob_end_clean();
+                exit();
+            } else {
+                $post_error_msg = 'Gagal menyimpan transaksi: ' . $stmt->error;
+            }
         }
     } else {
         $post_error_msg = $error_msg;
@@ -130,17 +211,16 @@ $total_count = $count_query ? $count_query->fetch_assoc()['total'] : 0;
 $total_pages = ceil($total_count / $per_page);
 
 // Get transaksi data with pagination
-$sql = $koneksi->query("SELECT transaksi.*, tb_jenisbayar.jenis_bayar,
-                               COALESCE(transaksi.produk, tb_jenisbayar.jenis_bayar) as produk_display
+$sql = $koneksi->query("SELECT transaksi.*,
+                               COALESCE(NULLIF(transaksi.produk,''), '-') as produk_display
                         FROM transaksi
-                        JOIN tb_jenisbayar ON transaksi.id_bayar = tb_jenisbayar.id_bayar
                         WHERE $where_clause
                         ORDER BY transaksi.tgl DESC, transaksi.id_transaksi DESC
                         LIMIT $per_page OFFSET $offset");
 
-// Get produk untuk filter dropdown
+// Get produk untuk filter dropdown (dari transaksi + zapup)
 $produk_list = [];
-$produk_query = $koneksi->query("SELECT DISTINCT produk FROM tb_produk_orderkuota WHERE produk IS NOT NULL AND produk != '' AND status = 1 ORDER BY produk ASC");
+$produk_query = $koneksi->query("SELECT DISTINCT produk FROM transaksi WHERE produk IS NOT NULL AND produk != '' ORDER BY produk ASC");
 if ($produk_query) {
     while ($row = $produk_query->fetch_assoc()) {
         if (!empty($row['produk'])) {
@@ -158,6 +238,27 @@ $today_query = $koneksi->query("SELECT COUNT(*) as total, SUM(CAST(harga AS UNSI
 $today_stats = $today_query->fetch_assoc();
 $month_query = $koneksi->query("SELECT COUNT(*) as total, SUM(CAST(harga AS UNSIGNED)) as nominal FROM transaksi WHERE MONTH(tgl) = MONTH(CURDATE()) AND YEAR(tgl) = YEAR(CURDATE())");
 $month_stats = $month_query->fetch_assoc();
+
+// Keuntungan (harga jual - modal/zapup_price)
+$profit_query = $koneksi->query("SELECT 
+    SUM(CAST(harga AS DECIMAL(15,2)) - COALESCE(harga_modal, zapup_price, CAST(harga AS DECIMAL(15,2)))) as profit,
+    SUM(COALESCE(harga_modal, zapup_price, 0)) as modal
+    FROM transaksi
+    WHERE status='Lunas' AND (zapup_status IS NULL OR zapup_status='' OR zapup_status='success')");
+$profit_stats = $profit_query ? $profit_query->fetch_assoc() : ['profit'=>0,'modal'=>0];
+$total_profit = (float)($profit_stats['profit'] ?? 0);
+$total_modal = (float)($profit_stats['modal'] ?? 0);
+
+// Saldo: ambil dari ZapUp bila dikonfigurasi
+$saldo_source = 'Lokal';
+$total_saldo = get_total_saldo($koneksi);
+if (function_exists('zapup_is_configured') && zapup_is_configured($koneksi)) {
+    $bal = zapup_get_balance($koneksi);
+    if ($bal['success'] && isset($bal['data']['balance'])) {
+        $total_saldo = (float)$bal['data']['balance'];
+        $saldo_source = 'ZapUp';
+    }
+}
 
 // SEKARANG BARU INCLUDE HEADER (OUTPUT HTML MULAI DI SINI)
 include_once('../header.php');
@@ -288,7 +389,6 @@ include_once('../header.php');
     <!-- Statistik Widgets -->
     <div class="row mb-2">
         <?php
-        $total_saldo = get_total_saldo($koneksi);
         $saldo_color = $total_saldo < 0 ? '#dc3545' : ($total_saldo < 100000 ? '#ffc107' : '#28a745');
         $saldo_status = $total_saldo < 0 ? 'Saldo Negatif!' : ($total_saldo < 100000 ? 'Saldo Rendah' : 'Saldo Aktif');
         ?>
@@ -296,7 +396,7 @@ include_once('../header.php');
             <div class="card stat-card-bs shadow-sm <?=$total_saldo < 0 ? 'stat-card-bs--warning' : 'stat-card-bs--success'?>">
                 <div class="card-body d-flex align-items-center justify-content-between">
                     <div>
-                        <div class="stat-card-bs__label">Saldo Akhir</div>
+                        <div class="stat-card-bs__label">Saldo (<?=$saldo_source?>)</div>
                         <div class="stat-card-bs__value">Rp <?=number_format($total_saldo, 0, ',', '.')?></div>
                         <span class="stat-card-bs__sub">
                             <i class="fa fa-<?=$total_saldo < 0 ? 'exclamation-triangle' : ($total_saldo < 100000 ? 'exclamation-circle' : 'check-circle')?>"></i>
@@ -313,24 +413,12 @@ include_once('../header.php');
             <div class="card stat-card-bs stat-card-bs--primary shadow-sm">
                 <div class="card-body d-flex align-items-center justify-content-between">
                     <div>
-                        <div class="stat-card-bs__label">Total Transaksi</div>
-                        <div class="stat-card-bs__value"><?=number_format($total_stats['total'] ?? 0, 0, ',', '.')?></div>
+                        <div class="stat-card-bs__label">Keuntungan</div>
+                        <div class="stat-card-bs__value">Rp <?=number_format($total_profit, 0, ',', '.')?></div>
+                        <span class="stat-card-bs__sub">Modal: Rp <?=number_format($total_modal, 0, ',', '.')?></span>
                     </div>
                     <div class="stat-card-bs__icon">
-                        <i class="fa fa-shopping-cart"></i>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-6 col-md-3 mb-3">
-            <div class="card stat-card-bs stat-card-bs--success shadow-sm">
-                <div class="card-body d-flex align-items-center justify-content-between">
-                    <div>
-                        <div class="stat-card-bs__label">Total Nominal</div>
-                        <div class="stat-card-bs__value">Rp <?=number_format($total_stats['nominal'] ?? 0, 0, ',', '.')?></div>
-                    </div>
-                    <div class="stat-card-bs__icon">
-                        <i class="fa fa-dollar-sign"></i>
+                        <i class="fa fa-chart-line"></i>
                     </div>
                 </div>
             </div>
@@ -339,8 +427,23 @@ include_once('../header.php');
             <div class="card stat-card-bs stat-card-bs--info shadow-sm">
                 <div class="card-body d-flex align-items-center justify-content-between">
                     <div>
+                        <div class="stat-card-bs__label">Total Transaksi</div>
+                        <div class="stat-card-bs__value"><?=number_format($total_stats['total'] ?? 0, 0, ',', '.')?></div>
+                        <span class="stat-card-bs__sub">Nominal: Rp <?=number_format($total_stats['nominal'] ?? 0, 0, ',', '.')?></span>
+                    </div>
+                    <div class="stat-card-bs__icon">
+                        <i class="fa fa-shopping-cart"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3 mb-3">
+            <div class="card stat-card-bs stat-card-bs--warning shadow-sm">
+                <div class="card-body d-flex align-items-center justify-content-between">
+                    <div>
                         <div class="stat-card-bs__label">Hari Ini</div>
                         <div class="stat-card-bs__value"><?=number_format($today_stats['total'] ?? 0, 0, ',', '.')?></div>
+                        <span class="stat-card-bs__sub">Rp <?=number_format($today_stats['nominal'] ?? 0, 0, ',', '.')?></span>
                     </div>
                     <div class="stat-card-bs__icon">
                         <i class="fa fa-calendar"></i>
@@ -389,24 +492,29 @@ include_once('../header.php');
                                     <input type="date" name="tgl" value="<?=date('Y-m-d')?>" class="form-control" required>
                                 </div>
                                 <div class="form-group mb-3">
-                                    <label>ID Pelanggan</label>
+                                    <label>ID Pelanggan / No Tujuan</label>
                                     <div class="input-group idpel-input-group">
                                         <input type="hidden" name="id_pelanggan" id="id_pelanggan">
-                                        <input type="text" name="idpel" id="idpel" class="form-control" readonly required>
+                                        <input type="text" name="idpel" id="idpel" class="form-control" required placeholder="Nomor tujuan / ID pelanggan">
                                         <div class="input-group-append">
                                             <button type="button" class="btn btn-info" data-target="#modalItem" data-toggle="modal" aria-label="Cari pelanggan"><i class="fa fa-search"></i></button>
+                                            <button type="button" class="btn btn-outline-primary" id="btnZapupInquiry" title="Cek nama/tagihan ZapUp"><i class="fa fa-user-check"></i></button>
                                         </div>
                                     </div>
+                                    <small id="inquiryInfo" class="form-text text-muted"></small>
                                 </div>
                                 <div class="form-group mb-3">
                                     <label>Nama Pelanggan</label>
-                                    <input type="text" name="nama" id="nama" class="form-control" readonly required>
+                                    <input type="text" name="nama" id="nama" class="form-control" required placeholder="Nama pelanggan / tujuan">
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group mb-3">
                                     <label>Produk</label>
-                                    <input type="text" name="produk" id="produk" class="form-control" readonly>
+                                    <input type="hidden" name="produk_kode" id="produk_kode">
+                                    <input type="hidden" name="amount" id="amount">
+                                    <input type="text" name="produk" id="produk" class="form-control" readonly placeholder="Pilih produk dari kategori">
+                                    <small id="produkInfo" class="form-text text-muted"></small>
                                 </div>
                                 <div class="form-group mb-3">
                                     <label>Harga (Rp)</label>
@@ -717,17 +825,38 @@ jQuery(function($) {
             if (data.success) {
                 let html = '';
                 data.produk.forEach(p => {
+                    const needInquiry = p.need_inquiry ? '1' : '0';
+                    const openAmt = p.is_open_amount ? '1' : '0';
+                    const unavailable = (!p.is_available && p.status == 0) ? '1' : '0';
                     html += `
                         <div class="col-md-3 col-6 mb-2">
-                            <div class="card produk-grid-item border p-2" data-kode="${p.kode}" data-harga="${p.harga}" data-produk="${p.produk || p.keterangan}">
-                                <div style="font-size: 0.75rem; font-weight: 700;">${p.kode}</div>
-                                <div class="text-success" style="font-size: 0.7rem;">Rp ${parseInt(p.harga).toLocaleString('id-ID')}</div>
+                            <div class="card produk-grid-item border p-2 ${unavailable==='1' ? 'opacity-50' : ''}" 
+                                 data-kode="${escapeHtml(p.kode)}" 
+                                 data-harga="${p.harga}" 
+                                 data-produk="${escapeHtml(p.produk || p.keterangan || '')}"
+                                 data-need-inquiry="${needInquiry}"
+                                 data-open-amount="${openAmt}"
+                                 data-min-amount="${p.min_amount || 0}"
+                                 data-max-amount="${p.max_amount || 0}"
+                                 data-available="${p.is_available ? '1' : '0'}">
+                                <div style="font-size: 0.75rem; font-weight: 700;">${escapeHtml(p.kode)}</div>
+                                <div class="text-success" style="font-size: 0.7rem;">Rp ${parseInt(p.harga || 0).toLocaleString('id-ID')}</div>
+                                ${p.is_open_amount ? '<div class="text-muted" style="font-size:0.65rem;">Nominal bebas</div>' : ''}
+                                ${p.need_inquiry ? '<div class="text-info" style="font-size:0.65rem;">Perlu cek nama</div>' : ''}
                             </div>
                         </div>`;
                 });
-                produkAccordion.html(html);
+                produkAccordion.html(html || '<div class="col-12 text-center text-muted">Produk tidak ditemukan</div>');
+            } else {
+                produkAccordion.html('<div class="col-12 text-center text-danger">Gagal memuat produk</div>');
             }
+        }).fail(function() {
+            produkAccordion.html('<div class="col-12 text-center text-danger">Gagal memuat produk ZapUp</div>');
         });
+    }
+
+    function escapeHtml(s) {
+        return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
     }
 
     function isPlnPrabayar(produk) {
@@ -738,7 +867,7 @@ jQuery(function($) {
         if (s.indexOf('pln') === -1) {
             return false;
         }
-        return s.indexOf('token') !== -1 || s.indexOf('prabayar') !== -1 || s.indexOf('prepaid') !== -1;
+        return s.indexOf('token') !== -1 || s.indexOf('prabayar') !== -1 || s.indexOf('prepaid') !== -1 || s.indexOf('pra') !== -1;
     }
 
     function setKetMode(produk, kode) {
@@ -759,11 +888,59 @@ jQuery(function($) {
     }
 
     $(document).on('click', '.produk-grid-item', function() {
+        if ($(this).data('available') == '0') {
+            Swal && Swal.fire({icon:'warning', title:'Produk tidak tersedia', text:'Produk ini sedang gangguan / tidak tersedia.'});
+            return;
+        }
         $('.produk-grid-item').removeClass('selected');
         $(this).addClass('selected');
-        $('#harga').val(formatRupiah(String($(this).data('harga'))));
-        $('#produk').val($(this).data('produk'));
-        setKetMode($(this).data('produk'), $(this).data('kode'));
+        const kode = $(this).data('kode');
+        const produk = $(this).data('produk');
+        const harga = $(this).data('harga');
+        const openAmount = $(this).data('open-amount') == '1';
+        const needInquiry = $(this).data('need-inquiry') == '1';
+        const minAmount = parseFloat($(this).data('min-amount') || 0);
+        const maxAmount = parseFloat($(this).data('max-amount') || 0);
+
+        $('#produk_kode').val(kode);
+        $('#produk').val(produk);
+        $('#harga').val(formatRupiah(String(harga || 0)));
+        $('#amount').val('');
+
+        let info = 'Kode: ' + kode;
+        if (needInquiry) info += ' • Perlu cek nama/tagihan sebelum beli';
+        if (openAmount) info += ' • Nominal bebas (isi harga/nominal sesuai kebutuhan)';
+        $('#produkInfo').text(info);
+
+        setKetMode(produk, kode);
+    });
+
+    // ZapUp inquiry (cek nama/tagihan)
+    $(document).on('click', '#btnZapupInquiry', function() {
+        const kode = ($('#produk_kode').val() || '').trim();
+        const idpel = ($('#idpel').val() || '').trim();
+        if (!kode) { Swal && Swal.fire({icon:'warning', title:'Pilih produk dulu', text:'Pilih produk ZapUp terlebih dahulu.'}); return; }
+        if (!idpel) { Swal && Swal.fire({icon:'warning', title:'Nomor tujuan kosong', text:'Isi ID Pelanggan / No Tujuan dulu.'}); return; }
+        const btn = $(this);
+        btn.prop('disabled', true);
+        $('#inquiryInfo').text('Mengecek...');
+        $.post('<?=base_url('transaksi/zapup_inquiry.php')?>', { product_code: kode, customer_no: idpel }, function(res) {
+            btn.prop('disabled', false);
+            if (res && res.success && res.data) {
+                const d = res.data;
+                let msg = 'Nama: ' + (d.name || '-');
+                if (d.total) msg += ' | Total: Rp ' + parseInt(d.total).toLocaleString('id-ID');
+                if (d.warning) msg += ' | ' + d.warning;
+                $('#inquiryInfo').text(msg);
+                if (d.name && !$('#nama').val()) { $('#nama').val(d.name); }
+                if (d.total) { $('#harga').val(formatRupiah(String(d.total))); }
+            } else {
+                $('#inquiryInfo').text('Inquiry gagal: ' + ((res && res.message) || 'Unknown error'));
+            }
+        }, 'json').fail(function(xhr){
+            btn.prop('disabled', false);
+            $('#inquiryInfo').text('Inquiry gagal (network/server).');
+        });
     });
 
     // Auto-submit filter
@@ -896,6 +1073,9 @@ jQuery(function($) {
 
 function resetForm() {
     $('#formTambahTransaksi')[0].reset();
+    $('#produk_kode').val('');
+    $('#amount').val('');
+    $('#produkInfo').text('');
     $('#produk-accordion-container').hide();
     $('.kategori-card').removeClass('selected');
     setKetMode('', '');

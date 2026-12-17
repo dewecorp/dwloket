@@ -1,7 +1,6 @@
 <?php
 /**
- * Endpoint AJAX untuk mengambil produk berdasarkan jenis bayar atau kategori
- * Digunakan oleh halaman tambah transaksi
+ * Endpoint AJAX untuk mengambil produk berdasarkan kategori (sumber: ZapUp).
  */
 header('Content-Type: application/json');
 include_once('../config/koneksi.php');
@@ -9,26 +8,22 @@ require_once '../libs/produk_helper.php';
 
 $produk_list = [];
 
-// Cek apakah request berdasarkan kategori atau id_bayar
-if (isset($_GET['kategori']) && !empty($_GET['kategori'])) {
-    // Ambil produk berdasarkan kategori
+if (isset($_GET['kategori']) && $_GET['kategori'] !== '') {
     $kategori = $_GET['kategori'];
     $produk_list = getProdukByKategori(null, $kategori, true);
-} elseif (isset($_GET['id_bayar']) && !empty($_GET['id_bayar'])) {
-    // Ambil produk berdasarkan jenis bayar (backward compatibility)
+} elseif (isset($_GET['id_bayar']) && $_GET['id_bayar'] !== '') {
+    // backward compatibility
     $id_bayar = intval($_GET['id_bayar']);
     if ($id_bayar > 0) {
         $produk_list = getProdukByIdBayar($id_bayar, true);
+    } else {
+        $produk_list = getProdukByKategori(null, null, true);
     }
 } else {
-    echo json_encode([
-        'success' => false,
-        'message' => 'Parameter kategori atau id_bayar tidak ditemukan'
-    ]);
-    exit;
+    // Tanpa filter: kembalikan semua produk aktif
+    $produk_list = getProdukByKategori(null, null, true);
 }
 
-// Format response
 $response = [
     'success' => true,
     'produk' => []
@@ -36,19 +31,24 @@ $response = [
 
 foreach ($produk_list as $produk) {
     $response['produk'][] = [
-        'id_produk' => $produk['id_produk'],
-        'kode' => $produk['kode'],
+        'id_produk' => $produk['id_produk'] ?? $produk['kode'] ?? '',
+        'kode' => $produk['kode'] ?? '',
         'keterangan' => $produk['keterangan'] ?? $produk['produk'] ?? '',
         'produk' => $produk['produk'] ?? '',
         'kategori' => $produk['kategori'] ?? '',
-        'harga' => floatval($produk['harga']),
+        'provider' => $produk['provider'] ?? '',
+        'harga' => (float)($produk['harga'] ?? 0),
         'id_bayar' => $produk['id_bayar'] ?? null,
-        'status' => $produk['status'] ?? 1
+        'status' => $produk['status'] ?? 1,
+        'is_available' => !empty($produk['is_available']),
+        'need_inquiry' => !empty($produk['need_inquiry']),
+        'is_open_amount' => !empty($produk['is_open_amount']),
+        'min_amount' => (float)($produk['min_amount'] ?? 0),
+        'max_amount' => (float)($produk['max_amount'] ?? 0),
+        'unavailable_reason' => $produk['unavailable_reason'] ?? '',
     ];
 }
 
 echo json_encode($response);
 exit;
 ?>
-
-

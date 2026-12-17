@@ -49,7 +49,6 @@ if (!function_exists('build_struk_actions')) {
             'footer' => [
                 'Terima kasih atas pembayarannya',
                 'Informasi Hubungi Call Center atau Agen Terdekat',
-                'Supported by OrderKuota',
             ],
             'width' => 32,
         ];

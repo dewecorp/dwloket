@@ -8,9 +8,8 @@ $id = isset($_GET['id']) ? trim((string) $_GET['id']) : '';
 $data = null;
 
 if ($id !== '') {
-    $stmt = $koneksi->prepare("SELECT transaksi.*, tb_jenisbayar.jenis_bayar
+    $stmt = $koneksi->prepare("SELECT transaksi.*
         FROM transaksi
-        LEFT JOIN tb_jenisbayar ON transaksi.id_bayar = tb_jenisbayar.id_bayar
         WHERE transaksi.id_transaksi = ? LIMIT 1");
     if ($stmt) {
         $stmt->bind_param('s', $id);
@@ -48,7 +47,7 @@ if (!$data) {
 $tgl = $data['tgl'];
 $harga = $data['harga'];
 // Ambil produk dari kolom produk, jika kosong ambil dari jenis_bayar sebagai fallback
-$produk_display = !empty($data['produk']) ? $data['produk'] : (!empty($data['jenis_bayar']) ? $data['jenis_bayar'] : '-');
+$produk_display = !empty($data['produk']) ? $data['produk'] : '-';
 $struk_actions = build_struk_actions($data, $produk_display);
 $struk_actions['shareUrl'] = base_url('cetak_transaksi.php?id=' . rawurlencode((string) $data['id_transaksi']) . '&print=0');
 $ket_label = struk_ket_label($produk_display, (string) ($data['ket'] ?? ''));
@@ -251,7 +250,6 @@ $ket_label = struk_ket_label($produk_display, (string) ($data['ket'] ?? ''));
         <div class="receipt-footer">
             <p>Terima kasih atas pembayarannya</p>
             <p>Informasi Hubungi Call Center atau Agen Terdekat</p>
-            <p><strong>Supported by OrderKuota</strong></p>
         </div>
     </div>
 

@@ -120,7 +120,7 @@ function exportToPDF($title, $headers, $data, $filename = 'export') {
     </table>
     <div class="footer">
         <p>Dicetak pada: ' . date('d F Y, H:i:s') . '</p>
-        <p>Supported by OrderKuota</p>
+        <p></p>
     </div>
     <script>
         window.onload = function() {
