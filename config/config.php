@@ -16,17 +16,54 @@ if (ENVIRONMENT === 'production') {
     ini_set('display_errors', 1);
 }
 
-// Konfigurasi session timeout (24 jam)
+// Idle timeout: logout hanya jika tidak ada aktivitas > 2 jam
+defined('SESSION_IDLE_TIMEOUT') or define('SESSION_IDLE_TIMEOUT', 7200);
+
+// Simpan file session di folder sendiri. Di shared hosting, save_path global dipakai
+// bersama aplikasi lain; GC mereka (gc_maxlifetime pendek) bisa menghapus session kita.
+$session_dir = rtrim(sys_get_temp_dir(), '/\\') . DIRECTORY_SEPARATOR . 'dwloket_sessions';
+if (!is_dir($session_dir)) {
+	@mkdir($session_dir, 0700, true);
+}
+if (is_dir($session_dir) && is_writable($session_dir)) {
+	session_save_path($session_dir);
+}
+
+// File session disimpan 24 jam; batas idle 2 jam dicek manual di bawah
 ini_set('session.gc_maxlifetime', 86400);
+ini_set('session.gc_probability', 1);
+ini_set('session.gc_divisor', 100);
+ini_set('session.use_strict_mode', 1);
 ini_set('session.cookie_lifetime', 86400);
 
-// Gunakan path cookie default '/' agar bisa dibaca di semua folder
-// Hapus pengaturan strict untuk debugging
-// session_set_cookie_params...
+// Nama session unik supaya cookie tidak bentrok dengan aplikasi lain di domain yang sama
+session_name('DWLOKETSESSID');
+session_set_cookie_params([
+	'lifetime' => 86400,
+	'path'     => '/',
+	'httponly' => true,
+	'samesite' => 'Lax',
+	'secure'   => !empty($_SERVER['HTTPS']) && strtolower($_SERVER['HTTPS']) !== 'off',
+]);
 
 // Pastikan session_start hanya dipanggil sekali
 if (session_status() === PHP_SESSION_NONE) {
 	session_start();
+}
+
+// Idle timeout: satu-satunya tempat session diinvalidasi karena diam terlalu lama
+if (!empty($_SESSION['id_user'])) {
+	if (isset($_SESSION['last_activity']) && (time() - (int) $_SESSION['last_activity']) > SESSION_IDLE_TIMEOUT) {
+		$_SESSION = [];
+		session_destroy();
+		if (PHP_SAPI !== 'cli' && !headers_sent()) {
+			header('Location: ' . base_url('auth/login.php') . '?timeout=1');
+			exit();
+		}
+	} elseif (session_status() === PHP_SESSION_ACTIVE) {
+		// Refresh waktu aktivitas -> file session tetap segar, tidak kena GC
+		$_SESSION['last_activity'] = time();
+	}
 }
 
 include_once "koneksi.php";

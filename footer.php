@@ -326,6 +326,42 @@ function confirmLogout() {
     });
     return false;
 }
+
+// Peringatan idle: tampilkan warning 5 menit sebelum server auto-logout
+const IDLE_TIMEOUT = <?= (int) (defined('SESSION_IDLE_TIMEOUT') ? SESSION_IDLE_TIMEOUT : 7200) ?>;
+const IDLE_WARN_AT = Math.max(IDLE_TIMEOUT - 300, 1);
+let idleWarnSwal = null;
+let idleSeconds = 0;
+let idleWarned = false;
+
+function resetIdleTimer() {
+    idleSeconds = 0;
+    idleWarned = false;
+    if (idleWarnSwal) {
+        try { idleWarnSwal.close(); } catch (e) {}
+    }
+    idleWarnSwal = null;
+}
+['click', 'mousemove', 'keydown', 'scroll', 'touchstart'].forEach(function(evt) {
+    document.addEventListener(evt, resetIdleTimer, { passive: true });
+});
+
+setInterval(function() {
+    idleSeconds++;
+    if (idleSeconds >= IDLE_TIMEOUT) {
+        window.location.href = "<?=base_url('auth/login.php')?>?timeout=1";
+    } else if (idleSeconds >= IDLE_WARN_AT && !idleWarned) {
+        idleWarned = true;
+        idleWarnSwal = Swal.fire({
+            title: 'Sesi Hampir Berakhir!',
+            text: 'Anda akan otomatis logout dalam 5 menit. Gerakkan mouse atau tekan tombol untuk tetap masuk.',
+            icon: 'warning',
+            confirmButtonColor: '#3085d6',
+            confirmButtonText: 'Saya Masih di Sini',
+            allowOutsideClick: false
+        }).then(() => { resetIdleTimer(); });
+    }
+}, 1000);
 </script>
 </body>
 
