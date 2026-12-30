@@ -298,6 +298,22 @@ if (isset($_SESSION['level']) && !empty($_SESSION['level'])) {
     <script src="<?=base_url()?>/files/assets/libs/popper.js/dist/umd/popper.min.js "></script>
     <script src="<?=base_url()?>/files/assets/libs/bootstrap/dist/js/bootstrap.min.js "></script>
     <script src="<?=base_url()?>/files/dist/js/sweetalert2.all.min.js"></script>
+<?php if (isset($_GET['timeout'])): ?>
+    <script type="text/javascript">
+        Swal.fire({
+            icon: 'warning',
+            title: 'Sesi Berakhir!',
+            text: 'Anda telah otomatis logout karena tidak ada aktivitas selama lebih dari 2 jam.',
+            confirmButtonColor: '#3085d6',
+            confirmButtonText: 'OK'
+        });
+        // Hapus param dari URL agar alert tidak muncul lagi saat refresh
+        if (window.history.replaceState) {
+            var cleanUrl = window.location.href.replace(/[?&]timeout(=[^&]*)?/, '').replace(/[?&]$/, '');
+            window.history.replaceState({}, document.title, cleanUrl);
+        }
+    </script>
+<?php endif; ?>
     <!-- ============================================================== -->
     <!-- This page plugin js -->
     <!-- ============================================================== -->
